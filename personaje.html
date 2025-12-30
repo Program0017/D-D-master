@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dungeonslayers - Hoja de Personaje</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos del Asistente de Creacion */
+        .asistente-panel {
+            background: linear-gradient(135deg, var(--color-fondo-claro) 0%, var(--color-fondo) 100%);
+            border: 2px solid var(--color-acento);
+            border-radius: var(--borde-radio);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .asistente-header {
+            background: var(--color-acento);
+            color: var(--color-fondo);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .asistente-header h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        .asistente-toggle {
+            background: none;
+            border: none;
+            color: var(--color-fondo);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .asistente-toggle.cerrado {
+            transform: rotate(180deg);
+        }
+        .asistente-contenido {
+            padding: 1rem;
+            display: block;
+        }
+        .asistente-contenido.oculto {
+            display: none;
+        }
+        .pasos-indicador {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .paso-ind {
+            padding: 0.4rem 0.8rem;
+            background: var(--color-fondo);
+            border-radius: var(--borde-radio);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .paso-ind:hover {
+            border-color: var(--color-acento);
+        }
+        .paso-ind.activo {
+            background: var(--color-acento);
+            color: var(--color-fondo);
+            font-weight: bold;
+        }
+        .paso-ind.completado {
+            background: var(--color-verde);
+            color: white;
+        }
+        .paso-contenido {
+            display: none;
+            padding: 1rem;
+            background: var(--color-fondo);
+            border-radius: var(--borde-radio);
+        }
+        .paso-contenido.activo {
+            display: block;
+        }
+        .opcion-card {
+            padding: 1rem;
+            background: var(--color-fondo-claro);
+            border: 2px solid var(--color-borde);
+            border-radius: var(--borde-radio);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .opcion-card:hover {
+            border-color: var(--color-acento);
+            transform: translateY(-2px);
+        }
+        .opcion-card.seleccionado {
+            border-color: var(--color-acento);
+            background: rgba(201, 162, 39, 0.15);
+        }
+        .opcion-card h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--color-acento);
+        }
+        .opcion-card p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--color-texto-secundario);
+        }
+        .opcion-bono {
+            margin-top: 0.5rem;
+            padding: 0.4rem;
+            background: var(--color-fondo);
+            border-radius: var(--borde-radio);
+            font-size: 0.8rem;
+            color: var(--color-verde);
+        }
+        .grid-opciones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+        .control-atributo {
+            padding: 1rem;
+            background: var(--color-fondo-claro);
+            border-radius: var(--borde-radio);
+            text-align: center;
+        }
+        .control-valor {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+        .valor-grande {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-acento);
+            min-width: 50px;
+        }
+        .valor-med {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-acento);
+            min-width: 40px;
+        }
+        .puntos-restantes {
+            text-align: center;
+            font-size: 1.1rem;
+            padding: 0.5rem;
+            background: var(--color-fondo);
+            border-radius: var(--borde-radio);
+            margin-bottom: 1rem;
+        }
+        .puntos-restantes .numero {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-acento);
+        }
+        .cualidad-grupo-wizard {
+            padding: 1rem;
+            background: var(--color-fondo-claro);
+            border-radius: var(--borde-radio);
+        }
+        .cualidad-grupo-wizard h4 {
+            margin: 0 0 0.75rem 0;
+            color: var(--color-acento);
+            font-size: 0.9rem;
+        }
+        .puntos-cualidad {
+            margin-top: 0.5rem;
+            padding: 0.4rem;
+            background: var(--color-fondo);
+            border-radius: var(--borde-radio);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        .nav-pasos {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 1px solid var(--color-borde);
+            margin-top: 1rem;
+        }
+        .resumen-paso {
+            padding: 0.75rem;
+            background: var(--color-fondo);
+            border-radius: var(--borde-radio);
+            margin-top: 1rem;
+            border-left: 3px solid var(--color-acento);
+        }
+        .resumen-paso strong {
+            color: var(--color-acento);
+        }
+        .lista-items-sm {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0;
+            font-size: 0.85rem;
+        }
+        .lista-items-sm li {
+            padding: 0.2rem 0;
+            color: var(--color-texto-secundario);
+        }
+        .opcion-bono-btn {
+            padding: 0.5rem 1rem;
+            background: var(--color-fondo);
+            border: 2px solid var(--color-borde);
+            border-radius: var(--borde-radio);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .opcion-bono-btn:hover {
+            border-color: var(--color-acento);
+        }
+        .opcion-bono-btn.seleccionado {
+            border-color: var(--color-verde);
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--color-verde);
+        }
+        .bono-grupo {
+            padding: 1rem;
+            background: var(--color-fondo-claro);
+            border-radius: var(--borde-radio);
+        }
+        .opciones-bono {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header-principal">
+        <div>
+            <h1>Dungeonslayers</h1>
+            <span class="subtitulo">Un juego de rol a la antigua - v3.5</span>
+        </div>
+        <nav class="nav-principal no-print">
+            <a href="game-master.html" class="nav-btn">Panel GM</a>
+        </nav>
+    </header>
+
+    <div class="contenedor">
+        <!-- Selector de personajes y modo -->
+        <div class="tarjeta mb-2 no-print">
+            <div class="flex justify-between items-center gap-2" style="flex-wrap: wrap;">
+                <div class="selector-personajes" id="selectorPersonajes">
+                    <!-- Tabs de personajes generados dinámicamente -->
+                </div>
+                <div class="btn-grupo">
+                    <button class="btn btn-exito btn-sm" onclick="nuevoPersonaje()">+ Nuevo PJ</button>
+                    <button class="btn btn-peligro btn-sm" onclick="eliminarPersonaje()">Eliminar PJ</button>
+                </div>
+            </div>
+
+            <!-- Selector de modo -->
+            <div class="flex justify-between items-center mt-2" style="flex-wrap: wrap; gap: 1rem;">
+                <div class="btn-grupo">
+                    <button class="btn btn-sm" id="btnModoCreacion" onclick="cambiarModo('creacion')">Creacion</button>
+                    <button class="btn btn-sm" id="btnModoCombate" onclick="cambiarModo('combate')">Combate</button>
+                    <button class="btn btn-sm" id="btnModoNivel" onclick="cambiarModo('nivel')">Subir Nivel</button>
+                    <button class="btn btn-sm" id="btnModoBloqueado" onclick="cambiarModo('bloqueado')">Bloquear</button>
+                </div>
+                <div class="indicador-modo" id="indicadorModo">
+                    <span id="textoModo">MODO: CREACION</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asistente de Creacion de Personaje -->
+        <div class="asistente-panel mb-2 no-print" id="asistentePanel">
+            <div class="asistente-header" onclick="toggleAsistente()">
+                <h3>Asistente de Creacion Paso a Paso</h3>
+                <button class="asistente-toggle" id="asistenteToggle">&#9650;</button>
+            </div>
+            <div class="asistente-contenido" id="asistenteContenido">
+                <!-- Indicador de pasos -->
+                <div class="pasos-indicador">
+                    <div class="paso-ind activo" data-paso="1" onclick="wizardIrAPaso(1)">1. Raza</div>
+                    <div class="paso-ind" data-paso="2" onclick="wizardIrAPaso(2)">2. Clase</div>
+                    <div class="paso-ind" data-paso="3" onclick="wizardIrAPaso(3)">3. Atributos</div>
+                    <div class="paso-ind" data-paso="4" onclick="wizardIrAPaso(4)">4. Cualidades</div>
+                    <div class="paso-ind" data-paso="5" onclick="wizardIrAPaso(5)">5. Bonos</div>
+                    <div class="paso-ind" data-paso="6" onclick="wizardIrAPaso(6)">6. Finalizar</div>
+                </div>
+
+                <!-- PASO 1: Elegir Raza -->
+                <div class="paso-contenido activo" id="wizard-paso-1">
+                    <h4>Paso 1: Elige tu Raza</h4>
+                    <p style="margin-bottom: 1rem; color: var(--color-texto-secundario);">Cada raza tiene habilidades unicas y un bono de +1 a ciertas cualidades.</p>
+                    <div class="grid-opciones">
+                        <div class="opcion-card" onclick="wizardSeleccionarRaza('elfo')" id="wizard-raza-elfo">
+                            <h4>Elfo</h4>
+                            <ul class="lista-items-sm">
+                                <li>Pies ligeros (Sigilo +1)</li>
+                                <li>Ver de noche</li>
+                                <li>Inmortal</li>
+                            </ul>
+                            <div class="opcion-bono">Bono: Reflejos, Destreza o Aura +1</div>
+                        </div>
+                        <div class="opcion-card" onclick="wizardSeleccionarRaza('humano')" id="wizard-raza-humano">
+                            <h4>Humano</h4>
+                            <ul class="lista-items-sm">
+                                <li>Versatil</li>
+                                <li>+1 Punto de Talento</li>
+                            </ul>
+                            <div class="opcion-bono">Bono: Cualquier cualidad +1</div>
+                        </div>
+                        <div class="opcion-card" onclick="wizardSeleccionarRaza('enano')" id="wizard-raza-enano">
+                            <h4>Enano</h4>
+                            <ul class="lista-items-sm">
+                                <li>Vista oscura</li>
+                                <li>Longevo</li>
+                                <li>No usa armas largas</li>
+                            </ul>
+                            <div class="opcion-bono">Bono: Fuerza, Resistencia o Destreza +1</div>
+                        </div>
+                    </div>
+                    <div id="wizard-raza-seleccionada" class="resumen-paso" style="display: none;">
+                        Raza seleccionada: <strong id="wizard-raza-nombre"></strong>
+                    </div>
+                </div>
+
+                <!-- PASO 2: Elegir Clase -->
+                <div class="paso-contenido" id="wizard-paso-2">
+                    <h4>Paso 2: Elige tu Clase</h4>
+                    <p style="margin-bottom: 1rem; color: var(--color-texto-secundario);">Tu clase determina tu rol en el grupo y las armaduras que puedes usar.</p>
+                    <div class="grid-opciones">
+                        <div class="opcion-card" onclick="wizardSeleccionarClase('guerrero')" id="wizard-clase-guerrero">
+                            <h4>Guerrero</h4>
+                            <p>Maestro del combate cuerpo a cuerpo</p>
+                            <ul class="lista-items-sm">
+                                <li>Usa cualquier armadura</li>
+                                <li>+3 PG por PA en salud</li>
+                            </ul>
+                            <div class="opcion-bono">Bono: Fuerza o Resistencia +1</div>
+                        </div>
+                        <div class="opcion-card" onclick="wizardSeleccionarClase('explorador')" id="wizard-clase-explorador">
+                            <h4>Explorador</h4>
+                            <p>Agil y versatil, experto a distancia</p>
+                            <ul class="lista-items-sm">
+                                <li>Armadura hasta cota de malla</li>
+                                <li>+2 PG por PA en salud</li>
+                            </ul>
+                            <div class="opcion-bono">Bono: Reflejos o Destreza +1</div>
+                        </div>
+                        <div class="opcion-card" onclick="wizardSeleccionarClase('hechicero')" id="wizard-clase-hechicero">
+                            <h4>Hechicero</h4>
+                            <p>Usuario de magia arcana</p>
+                            <ul class="lista-items-sm">
+                                <li>Solo armadura de tela</li>
+                                <li>+1 PG por PA en salud</li>
+                            </ul>
+                            <div class="opcion-bono">Bono: Razon o Aura +1</div>
+                        </div>
+                    </div>
+                    <div id="wizard-subtipo-hechicero" class="mt-2" style="display: none;">
+                        <h4>Especializacion de Hechicero:</h4>
+                        <div class="grid-opciones">
+                            <div class="opcion-card" onclick="wizardSeleccionarSubtipo('brujo')" id="wizard-subtipo-brujo">
+                                <h4>Brujo</h4>
+                                <p>Magia oscura y destructiva</p>
+                            </div>
+                            <div class="opcion-card" onclick="wizardSeleccionarSubtipo('sanador')" id="wizard-subtipo-sanador">
+                                <h4>Sanador</h4>
+                                <p>Magia curativa (puede usar cuero)</p>
+                            </div>
+                            <div class="opcion-card" onclick="wizardSeleccionarSubtipo('mago')" id="wizard-subtipo-mago">
+                                <h4>Mago</h4>
+                                <p>Magia elemental versatil</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="wizard-clase-seleccionada" class="resumen-paso" style="display: none;">
+                        Clase seleccionada: <strong id="wizard-clase-nombre"></strong>
+                    </div>
+                </div>
+
+                <!-- PASO 3: Asignar Atributos -->
+                <div class="paso-contenido" id="wizard-paso-3">
+                    <h4>Paso 3: Asigna tus Atributos</h4>
+                    <div class="alerta alerta-info" style="margin-bottom: 1rem;">
+                        <strong>18 puntos</strong> para distribuir. Valores pares entre 2 y 10.
+                    </div>
+                    <div class="puntos-restantes">
+                        Puntos restantes: <span class="numero" id="wizard-puntos-atributos">6</span>
+                    </div>
+                    <div class="grid-opciones">
+                        <div class="control-atributo">
+                            <label><strong>FISICO</strong></label>
+                            <p style="font-size: 0.8rem; color: var(--color-texto-secundario);">Salud y resistencia fisica</p>
+                            <div class="control-valor">
+                                <button class="btn btn-sm" onclick="wizardAjustarAtributo('fisico', -2)">-</button>
+                                <span id="wizard-val-fisico" class="valor-grande">6</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarAtributo('fisico', 2)">+</button>
+                            </div>
+                        </div>
+                        <div class="control-atributo">
+                            <label><strong>AGILIDAD</strong></label>
+                            <p style="font-size: 0.8rem; color: var(--color-texto-secundario);">Velocidad y reflejos</p>
+                            <div class="control-valor">
+                                <button class="btn btn-sm" onclick="wizardAjustarAtributo('agilidad', -2)">-</button>
+                                <span id="wizard-val-agilidad" class="valor-grande">6</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarAtributo('agilidad', 2)">+</button>
+                            </div>
+                        </div>
+                        <div class="control-atributo">
+                            <label><strong>MENTE</strong></label>
+                            <p style="font-size: 0.8rem; color: var(--color-texto-secundario);">Inteligencia y voluntad</p>
+                            <div class="control-valor">
+                                <button class="btn btn-sm" onclick="wizardAjustarAtributo('mente', -2)">-</button>
+                                <span id="wizard-val-mente" class="valor-grande">6</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarAtributo('mente', 2)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="wizard-atributos-ok" class="resumen-paso" style="display: none;">
+                        Atributos distribuidos correctamente (18 puntos usados)
+                    </div>
+                </div>
+
+                <!-- PASO 4: Asignar Cualidades -->
+                <div class="paso-contenido" id="wizard-paso-4">
+                    <h4>Paso 4: Distribuye tus Cualidades</h4>
+                    <p style="margin-bottom: 1rem; color: var(--color-texto-secundario);">Divide los puntos de cada atributo (Atributo/2) entre sus dos cualidades.</p>
+                    <div class="grid-opciones">
+                        <div class="cualidad-grupo-wizard">
+                            <h4>FISICO (<span id="wizard-fisico-total">6</span>) = <span id="wizard-fisico-puntos">3</span> pts</h4>
+                            <div class="control-valor">
+                                <label style="width: 80px;">Fuerza</label>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('fuerza', -1)">-</button>
+                                <span id="wizard-val-fuerza" class="valor-med">0</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('fuerza', 1)">+</button>
+                            </div>
+                            <div class="control-valor">
+                                <label style="width: 80px;">Resistencia</label>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('resistencia', -1)">-</button>
+                                <span id="wizard-val-resistencia" class="valor-med">0</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('resistencia', 1)">+</button>
+                            </div>
+                            <div class="puntos-cualidad">Restantes: <span id="wizard-fisico-restantes">3</span></div>
+                        </div>
+                        <div class="cualidad-grupo-wizard">
+                            <h4>AGILIDAD (<span id="wizard-agilidad-total">6</span>) = <span id="wizard-agilidad-puntos">3</span> pts</h4>
+                            <div class="control-valor">
+                                <label style="width: 80px;">Reflejos</label>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('reflejos', -1)">-</button>
+                                <span id="wizard-val-reflejos" class="valor-med">0</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('reflejos', 1)">+</button>
+                            </div>
+                            <div class="control-valor">
+                                <label style="width: 80px;">Destreza</label>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('destreza', -1)">-</button>
+                                <span id="wizard-val-destreza" class="valor-med">0</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('destreza', 1)">+</button>
+                            </div>
+                            <div class="puntos-cualidad">Restantes: <span id="wizard-agilidad-restantes">3</span></div>
+                        </div>
+                        <div class="cualidad-grupo-wizard">
+                            <h4>MENTE (<span id="wizard-mente-total">6</span>) = <span id="wizard-mente-puntos">3</span> pts</h4>
+                            <div class="control-valor">
+                                <label style="width: 80px;">Razon</label>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('razon', -1)">-</button>
+                                <span id="wizard-val-razon" class="valor-med">0</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('razon', 1)">+</button>
+                            </div>
+                            <div class="control-valor">
+                                <label style="width: 80px;">Aura</label>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('aura', -1)">-</button>
+                                <span id="wizard-val-aura" class="valor-med">0</span>
+                                <button class="btn btn-sm" onclick="wizardAjustarCualidad('aura', 1)">+</button>
+                            </div>
+                            <div class="puntos-cualidad">Restantes: <span id="wizard-mente-restantes">3</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASO 5: Bonos de Raza y Clase -->
+                <div class="paso-contenido" id="wizard-paso-5">
+                    <h4>Paso 5: Aplica tus Bonos (+1)</h4>
+                    <p style="margin-bottom: 1rem; color: var(--color-texto-secundario);">Selecciona donde aplicar el +1 de tu raza y de tu clase.</p>
+                    <div class="grid-2 gap-2">
+                        <div class="bono-grupo">
+                            <h4>Bono de Raza: <span id="wizard-bono-raza-texto">Selecciona raza primero</span></h4>
+                            <div id="wizard-opciones-bono-raza" class="opciones-bono">
+                                <!-- Generado dinamicamente -->
+                            </div>
+                        </div>
+                        <div class="bono-grupo">
+                            <h4>Bono de Clase: <span id="wizard-bono-clase-texto">Selecciona clase primero</span></h4>
+                            <div id="wizard-opciones-bono-clase" class="opciones-bono">
+                                <!-- Generado dinamicamente -->
+                            </div>
+                        </div>
+                    </div>
+                    <div id="wizard-bonos-resumen" class="resumen-paso mt-2" style="display: none;">
+                        <strong>Cualidades con bonos:</strong> <span id="wizard-bonos-texto"></span>
+                    </div>
+                </div>
+
+                <!-- PASO 6: Finalizar -->
+                <div class="paso-contenido" id="wizard-paso-6">
+                    <h4>Paso 6: Finaliza tu Personaje</h4>
+                    <div class="grid-2 gap-2 mb-2">
+                        <div class="form-grupo">
+                            <label>Nombre del Personaje</label>
+                            <input type="text" id="wizard-nombre" class="form-control" placeholder="Nombre de tu heroe...">
+                        </div>
+                        <div class="form-grupo">
+                            <label>Nombre del Jugador</label>
+                            <input type="text" id="wizard-jugador" class="form-control" placeholder="Tu nombre...">
+                        </div>
+                    </div>
+                    <div class="alerta alerta-exito">
+                        <strong>Resumen de tu personaje:</strong>
+                        <ul id="wizard-resumen-final" style="margin-top: 0.5rem;">
+                            <li>Completa los pasos anteriores para ver el resumen</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Navegacion -->
+                <div class="nav-pasos">
+                    <button class="btn btn-secundario" id="wizard-btn-anterior" onclick="wizardPasoAnterior()" disabled>Anterior</button>
+                    <button class="btn btn-primario" id="wizard-btn-siguiente" onclick="wizardPasoSiguiente()">Siguiente</button>
+                    <button class="btn btn-exito" id="wizard-btn-finalizar" onclick="wizardFinalizar()" style="display: none;">Aplicar a la Hoja</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Datos basicos del personaje -->
+        <div class="tarjeta mb-2" id="seccionDatosBasicos">
+            <div class="tarjeta-header">
+                <h2 class="tarjeta-titulo">Datos del Personaje</h2>
+            </div>
+            <div class="grid-3">
+                <div class="form-grupo">
+                    <label for="jugador">Jugador</label>
+                    <input type="text" id="jugador" class="form-control" placeholder="Nombre del jugador">
+                </div>
+                <div class="form-grupo">
+                    <label for="nombrePersonaje">Nombre del Personaje</label>
+                    <input type="text" id="nombrePersonaje" class="form-control" placeholder="Nombre del PJ">
+                </div>
+                <div class="form-grupo">
+                    <label for="raza">Raza</label>
+                    <select id="raza" class="form-control" onchange="cambiarRaza()">
+                        <option value="">-- Seleccionar --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-4">
+                <div class="form-grupo">
+                    <label for="clase">Clase</label>
+                    <select id="clase" class="form-control" onchange="cambiarClase()">
+                        <option value="">-- Seleccionar --</option>
+                    </select>
+                </div>
+                <div class="form-grupo" id="subtipoGrupo" style="display: none;">
+                    <label for="subtipo">Especialidad</label>
+                    <select id="subtipo" class="form-control" onchange="cambiarSubtipo()">
+                        <option value="">-- Seleccionar --</option>
+                    </select>
+                </div>
+                <div class="form-grupo">
+                    <label for="nivel">Nivel</label>
+                    <input type="number" id="nivel" class="form-control" value="1" min="1" max="20" readonly>
+                </div>
+                <div class="form-grupo">
+                    <label for="experiencia">Experiencia (PE)</label>
+                    <input type="number" id="experiencia" class="form-control" value="0" min="0">
+                </div>
+                <div class="form-grupo">
+                    <label for="puntosAprendizaje">Puntos Aprendizaje</label>
+                    <input type="number" id="puntosAprendizaje" class="form-control" value="0" min="0">
+                </div>
+            </div>
+
+            <!-- Cualidades raciales -->
+            <div id="cualidadesRaciales" class="mt-2" style="display: none;">
+                <h4>Cualidades Raciales</h4>
+                <ul id="listaCualidadesRaciales" class="lista-items"></ul>
+            </div>
+
+            <!-- Bonos de Raza y Clase -->
+            <div id="seccionBonos" class="mt-2" style="display: none;">
+                <h4>Bonos por Aplicar</h4>
+                <div class="grid-2 gap-2">
+                    <!-- Bono de Raza -->
+                    <div id="bonoRazaGrupo" class="bono-selector" style="display: none;">
+                        <label><strong>Bono de Raza (+1):</strong></label>
+                        <select id="bonoRaza" class="form-control" onchange="aplicarBonoRaza()">
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                        <span id="bonoRazaAplicado" class="badge badge-verde" style="display: none;">Aplicado</span>
+                    </div>
+                    <!-- Bono de Clase -->
+                    <div id="bonoClaseGrupo" class="bono-selector" style="display: none;">
+                        <label><strong>Bono de Clase (+1):</strong></label>
+                        <select id="bonoClase" class="form-control" onchange="aplicarBonoClase()">
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                        <span id="bonoClaseAplicado" class="badge badge-verde" style="display: none;">Aplicado</span>
+                    </div>
+                </div>
+                <div id="resumenBonos" class="alerta alerta-info mt-2" style="display: none;">
+                    <strong>Bonos aplicados:</strong>
+                    <span id="textoBonos"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Atributos y Cualidades -->
+        <div class="grid-2 mb-2">
+            <!-- Columna izquierda: Atributos -->
+            <div class="tarjeta">
+                <div class="tarjeta-header">
+                    <h2 class="tarjeta-titulo">Atributos y Cualidades</h2>
+                    <span class="badge badge-acento" id="puntosAtributos">18 pts</span>
+                </div>
+
+                <!-- FISICO -->
+                <div class="atributo-grupo">
+                    <span class="atributo-nombre">Fisico (FIS)</span>
+                    <input type="number" id="fisico" class="form-control atributo-input" value="6" min="2" max="10" step="2" onchange="validarAtributo(this); calcularTodo()">
+                </div>
+                <div class="cualidad-grupo">
+                    <span class="cualidad-nombre">Fuerza (FU)</span>
+                    <input type="number" id="fuerza" class="form-control form-control-sm" value="0" min="0" onchange="validarCualidad('fisico'); calcularTodo()">
+                </div>
+                <div class="cualidad-grupo">
+                    <span class="cualidad-nombre">Resistencia (RE)</span>
+                    <input type="number" id="resistencia" class="form-control form-control-sm" value="3" min="0" onchange="validarCualidad('fisico'); calcularTodo()">
+                </div>
+
+                <!-- AGILIDAD -->
+                <div class="atributo-grupo mt-2">
+                    <span class="atributo-nombre">Agilidad (AGI)</span>
+                    <input type="number" id="agilidad" class="form-control atributo-input" value="6" min="2" max="10" step="2" onchange="validarAtributo(this); calcularTodo()">
+                </div>
+                <div class="cualidad-grupo">
+                    <span class="cualidad-nombre">Reflejos (RF)</span>
+                    <input type="number" id="reflejos" class="form-control form-control-sm" value="2" min="0" onchange="validarCualidad('agilidad'); calcularTodo()">
+                </div>
+                <div class="cualidad-grupo">
+                    <span class="cualidad-nombre">Destreza (DE)</span>
+                    <input type="number" id="destreza" class="form-control form-control-sm" value="1" min="0" onchange="validarCualidad('agilidad'); calcularTodo()">
+                </div>
+
+                <!-- MENTE -->
+                <div class="atributo-grupo mt-2">
+                    <span class="atributo-nombre">Mente (MEN)</span>
+                    <input type="number" id="mente" class="form-control atributo-input" value="6" min="2" max="10" step="2" onchange="validarAtributo(this); calcularTodo()">
+                </div>
+                <div class="cualidad-grupo">
+                    <span class="cualidad-nombre">Razon (RA)</span>
+                    <input type="number" id="razon" class="form-control form-control-sm" value="2" min="0" onchange="validarCualidad('mente'); calcularTodo()">
+                </div>
+                <div class="cualidad-grupo">
+                    <span class="cualidad-nombre">Aura (AU)</span>
+                    <input type="number" id="aura" class="form-control form-control-sm" value="1" min="0" onchange="validarCualidad('mente'); calcularTodo()">
+                </div>
+
+                <!-- Bonos pendientes -->
+                <div id="bonosPendientes" class="mt-2 alerta alerta-advertencia" style="display: none;">
+                    <strong>Bonos por asignar:</strong>
+                    <div id="listaBonos"></div>
+                </div>
+            </div>
+
+            <!-- Columna derecha: Valores de combate -->
+            <div class="tarjeta">
+                <div class="tarjeta-header">
+                    <h2 class="tarjeta-titulo">Valores de Combate</h2>
+                </div>
+
+                <!-- Puntos de golpe -->
+                <div class="flex items-center justify-center mb-2">
+                    <div class="pg-display">
+                        <span class="pg-actual" id="pgActuales">17</span>
+                        <span class="pg-separador">/</span>
+                        <span class="pg-max" id="pgMaximos">17</span>
+                    </div>
+                    <span style="margin-left: 1rem; color: var(--color-texto-secundario);">PG</span>
+                </div>
+                <div class="flex gap-1 justify-center mb-2 no-print">
+                    <button class="btn btn-sm btn-peligro" onclick="modificarPG(-1)">-1</button>
+                    <button class="btn btn-sm btn-peligro" onclick="modificarPG(-5)">-5</button>
+                    <input type="number" id="pgModificar" class="form-control form-control-sm" value="1" min="1" style="width: 60px;">
+                    <button class="btn btn-sm btn-exito" onclick="modificarPG(1)">+1</button>
+                    <button class="btn btn-sm btn-exito" onclick="modificarPG(5)">+5</button>
+                    <button class="btn btn-sm btn-secundario" onclick="resetearPG()">Max</button>
+                </div>
+
+                <!-- Grid de valores -->
+                <div class="combate-grid">
+                    <div class="valor-combate">
+                        <div class="valor-combate-icono">&#128737;</div>
+                        <div class="valor-combate-nombre">Defensa</div>
+                        <div class="valor-combate-valor" id="defensa">9</div>
+                        <div class="valor-combate-formula">FIS+RE+VA</div>
+                    </div>
+                    <div class="valor-combate">
+                        <div class="valor-combate-icono">&#9876;</div>
+                        <div class="valor-combate-nombre">Atq. Mele</div>
+                        <div class="valor-combate-valor" id="ataqueMele">6</div>
+                        <div class="valor-combate-formula">FIS+FU+BA</div>
+                    </div>
+                    <div class="valor-combate">
+                        <div class="valor-combate-icono">&#127993;</div>
+                        <div class="valor-combate-nombre">Atq. Dist.</div>
+                        <div class="valor-combate-valor" id="ataqueDistancia">7</div>
+                        <div class="valor-combate-formula">AGI+DE+BA</div>
+                    </div>
+                    <div class="valor-combate">
+                        <div class="valor-combate-icono">&#128131;</div>
+                        <div class="valor-combate-nombre">Esquivar</div>
+                        <div class="valor-combate-valor" id="esquivar">5</div>
+                        <div class="valor-combate-formula">AGI+RF-VA</div>
+                    </div>
+                    <div class="valor-combate">
+                        <div class="valor-combate-icono">&#10024;</div>
+                        <div class="valor-combate-nombre">Hechiceria</div>
+                        <div class="valor-combate-valor" id="hechiceria">7</div>
+                        <div class="valor-combate-formula">MEN+AU+BM-VA</div>
+                    </div>
+                    <div class="valor-combate">
+                        <div class="valor-combate-icono">&#128165;</div>
+                        <div class="valor-combate-nombre">Hec. Dir.</div>
+                        <div class="valor-combate-valor" id="hechizosDirigidos">7</div>
+                        <div class="valor-combate-formula">MEN+DE+BM-VA</div>
+                    </div>
+                    <div class="valor-combate">
+                        <div class="valor-combate-icono">&#9889;</div>
+                        <div class="valor-combate-nombre">Iniciativa</div>
+                        <div class="valor-combate-valor" id="iniciativa">4</div>
+                        <div class="valor-combate-formula">AGI+RF</div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between mt-2">
+                    <div>
+                        <strong>Velocidad:</strong> <span id="velocidad">4</span>m/turno
+                    </div>
+                    <div>
+                        <strong>VA Total:</strong> <span id="vaTotal">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Armas y Armaduras -->
+        <div class="grid-2 mb-2">
+            <!-- Armas -->
+            <div class="tarjeta">
+                <div class="tarjeta-header">
+                    <h2 class="tarjeta-titulo">Armas</h2>
+                    <button class="btn btn-sm btn-secundario no-print" onclick="abrirModalArmas()">+ Agregar</button>
+                </div>
+                <table class="tabla tabla-compacta">
+                    <thead>
+                        <tr>
+                            <th>Arma</th>
+                            <th>BA</th>
+                            <th>Notas</th>
+                            <th class="no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaArmas">
+                        <tr>
+                            <td>Desarmado</td>
+                            <td>+0</td>
+                            <td>Defensa enemiga +5</td>
+                            <td class="no-print"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Armaduras -->
+            <div class="tarjeta">
+                <div class="tarjeta-header">
+                    <h2 class="tarjeta-titulo">Armadura</h2>
+                    <button class="btn btn-sm btn-secundario no-print" onclick="abrirModalArmaduras()">+ Agregar</button>
+                </div>
+                <table class="tabla tabla-compacta">
+                    <thead>
+                        <tr>
+                            <th>Armadura</th>
+                            <th>VA</th>
+                            <th>Notas</th>
+                            <th class="no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaArmaduras">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--color-texto-secundario);">Sin armadura equipada</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Hechizos (solo para hechiceros) -->
+        <div class="tarjeta mb-2" id="seccionHechizos" style="display: none;">
+            <div class="tarjeta-header">
+                <h2 class="tarjeta-titulo">Hechizos</h2>
+                <button class="btn btn-sm btn-secundario no-print" onclick="abrirModalHechizos()">+ Aprender</button>
+            </div>
+            <div class="alerta alerta-info mb-2">
+                <strong>Hechizo Activo:</strong> <span id="hechizoActivo">Ninguno</span>
+                <span class="badge badge-morado" style="margin-left: 0.5rem;">BM: +<span id="bmActivo">0</span></span>
+            </div>
+            <div id="listaHechizos" class="grid-2">
+                <!-- Hechizos generados dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Talentos -->
+        <div class="tarjeta mb-2">
+            <div class="tarjeta-header">
+                <h2 class="tarjeta-titulo">Talentos</h2>
+                <span class="badge badge-acento">Pts: <span id="puntosTalento">0</span></span>
+            </div>
+            <button class="btn btn-sm btn-secundario mb-2 no-print" onclick="abrirModalTalentos()">+ Agregar Talento</button>
+            <div id="listaTalentos" class="grid-2">
+                <!-- Talentos generados dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Equipo e Inventario -->
+        <div class="tarjeta mb-2">
+            <div class="tarjeta-header">
+                <h2 class="tarjeta-titulo">Equipo e Inventario</h2>
+            </div>
+            <div class="grid-3 mb-2">
+                <div class="form-grupo">
+                    <label>Oro (PO)</label>
+                    <input type="number" id="oro" class="form-control" value="10" min="0">
+                </div>
+                <div class="form-grupo">
+                    <label>Plata (PP)</label>
+                    <input type="number" id="plata" class="form-control" value="0" min="0">
+                </div>
+                <div class="form-grupo">
+                    <label>Cobre (PC)</label>
+                    <input type="number" id="cobre" class="form-control" value="0" min="0">
+                </div>
+            </div>
+            <div class="form-grupo">
+                <label for="equipo">Inventario</label>
+                <textarea id="equipo" class="form-control" rows="4" placeholder="Ropa simple, yesca y pedernal, pellejo de agua, manta, mochila...">Ropa simple, yesca y pedernal, pellejo de agua, manta, mochila</textarea>
+            </div>
+        </div>
+
+        <!-- Notas -->
+        <div class="tarjeta mb-2">
+            <div class="tarjeta-header">
+                <h2 class="tarjeta-titulo">Notas y Trasfondo</h2>
+            </div>
+            <textarea id="notas" class="form-control" rows="4" placeholder="Historia del personaje, notas de la aventura..."></textarea>
+        </div>
+
+        <!-- Botones de accion -->
+        <div class="flex justify-between no-print">
+            <div class="btn-grupo">
+                <button class="btn btn-primario" onclick="guardarPersonaje()">Guardar</button>
+                <button class="btn btn-secundario" onclick="exportarPersonaje()">Exportar JSON</button>
+                <button class="btn btn-secundario" onclick="importarPersonaje()">Importar JSON</button>
+            </div>
+            <button class="btn btn-secundario" onclick="window.print()">Imprimir</button>
+        </div>
+    </div>
+
+    <!-- Modal Armas -->
+    <div class="modal-overlay oculto" id="modalArmas">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-titulo">Seleccionar Arma</h3>
+                <button class="modal-cerrar" onclick="cerrarModal('modalArmas')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grupo">
+                    <label>Buscar</label>
+                    <input type="text" id="buscarArma" class="form-control" placeholder="Nombre del arma..." oninput="filtrarArmas()">
+                </div>
+                <div id="listaArmasModal" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Armas generadas dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Armaduras -->
+    <div class="modal-overlay oculto" id="modalArmaduras">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-titulo">Seleccionar Armadura</h3>
+                <button class="modal-cerrar" onclick="cerrarModal('modalArmaduras')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grupo">
+                    <label>Buscar</label>
+                    <input type="text" id="buscarArmadura" class="form-control" placeholder="Nombre de la armadura..." oninput="filtrarArmaduras()">
+                </div>
+                <div id="listaArmadurasModal" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Armaduras generadas dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Hechizos -->
+    <div class="modal-overlay oculto" id="modalHechizos">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-titulo">Aprender Hechizo</h3>
+                <button class="modal-cerrar" onclick="cerrarModal('modalHechizos')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grupo">
+                    <label>Buscar</label>
+                    <input type="text" id="buscarHechizo" class="form-control" placeholder="Nombre del hechizo..." oninput="filtrarHechizosModal()">
+                </div>
+                <div id="listaHechizosModal" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Hechizos generados dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Talentos -->
+    <div class="modal-overlay oculto" id="modalTalentos">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-titulo">Seleccionar Talento</h3>
+                <button class="modal-cerrar" onclick="cerrarModal('modalTalentos')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="alerta alerta-info">
+                    Puntos de talento disponibles: <strong id="ptsDisponibles">0</strong>
+                </div>
+                <div id="listaTalentosModal" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Talentos generados dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input oculto para importar -->
+    <input type="file" id="inputImportar" accept=".json" style="display: none;" onchange="procesarImportacion(event)">
+
+    <script src="datos.js"></script>
+    <script>
+        // ============================================
+        // ESTADO GLOBAL
+        // ============================================
+        let personajes = [];
+        let personajeActualIndex = 0;
+        let modoActual = 'creacion';
+
+        // Datos de bonos por raza y clase
+        const BONOS_RAZA = {
+            elfo: {
+                nombre: 'Elfo',
+                opciones: [
+                    { id: 'reflejos', nombre: 'Reflejos' },
+                    { id: 'destreza', nombre: 'Destreza' },
+                    { id: 'aura', nombre: 'Aura' }
+                ]
+            },
+            humano: {
+                nombre: 'Humano',
+                opciones: [
+                    { id: 'fuerza', nombre: 'Fuerza' },
+                    { id: 'resistencia', nombre: 'Resistencia' },
+                    { id: 'reflejos', nombre: 'Reflejos' },
+                    { id: 'destreza', nombre: 'Destreza' },
+                    { id: 'razon', nombre: 'Razon' },
+                    { id: 'aura', nombre: 'Aura' }
+                ]
+            },
+            enano: {
+                nombre: 'Enano',
+                opciones: [
+                    { id: 'fuerza', nombre: 'Fuerza' },
+                    { id: 'resistencia', nombre: 'Resistencia' },
+                    { id: 'destreza', nombre: 'Destreza' }
+                ]
+            }
+        };
+
+        const BONOS_CLASE = {
+            guerrero: {
+                nombre: 'Guerrero',
+                opciones: [
+                    { id: 'fuerza', nombre: 'Fuerza' },
+                    { id: 'resistencia', nombre: 'Resistencia' }
+                ]
+            },
+            explorador: {
+                nombre: 'Explorador',
+                opciones: [
+                    { id: 'reflejos', nombre: 'Reflejos' },
+                    { id: 'destreza', nombre: 'Destreza' }
+                ]
+            },
+            hechicero: {
+                nombre: 'Hechicero',
+                opciones: [
+                    { id: 'razon', nombre: 'Razon' },
+                    { id: 'aura', nombre: 'Aura' }
+                ]
+            }
+        };
+
+        // ============================================
+        // INICIALIZACION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarRazas();
+            cargarClases();
+            cargarDatosGuardados();
+            actualizarModo();
+        });
+
+        function cargarRazas() {
+            const select = document.getElementById('raza');
+            for (const [id, raza] of Object.entries(DUNGEONSLAYERS.razas)) {
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = raza.nombre;
+                select.appendChild(option);
+            }
+        }
+
+        function cargarClases() {
+            const select = document.getElementById('clase');
+            for (const [id, clase] of Object.entries(DUNGEONSLAYERS.clases)) {
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = clase.nombre;
+                select.appendChild(option);
+            }
+        }
+
+        function cargarDatosGuardados() {
+            const guardados = localStorage.getItem('dungeonslayers_personajes');
+            if (guardados) {
+                personajes = JSON.parse(guardados);
+                if (personajes.length > 0) {
+                    actualizarSelectorPersonajes();
+                    cargarPersonaje(0);
+                } else {
+                    crearPersonajeVacio();
+                }
+            } else {
+                crearPersonajeVacio();
+            }
+        }
+
+        function crearPersonajeVacio() {
+            const nuevoPersonaje = {
+                jugador: '',
+                nombre: 'Nuevo Personaje',
+                raza: '',
+                clase: '',
+                subtipo: '',
+                nivel: 1,
+                experiencia: 0,
+                puntosAprendizaje: 0,
+                puntosTalento: 0,
+                fisico: 6, agilidad: 6, mente: 6,
+                fuerza: 3, resistencia: 0,
+                reflejos: 2, destreza: 1,
+                razon: 2, aura: 1,
+                pgActuales: 16,
+                armas: [],
+                armaduras: [],
+                hechizos: [],
+                hechizoActivo: null,
+                talentos: {},
+                oro: 10, plata: 0, cobre: 0,
+                equipo: 'Ropa simple, yesca y pedernal, pellejo de agua, manta, mochila',
+                notas: '',
+                bonosAplicados: { raza: false, clase: false }
+            };
+            personajes.push(nuevoPersonaje);
+            personajeActualIndex = personajes.length - 1;
+            actualizarSelectorPersonajes();
+            cargarPersonaje(personajeActualIndex);
+        }
+
+        // ============================================
+        // GESTION DE PERSONAJES
+        // ============================================
+        function actualizarSelectorPersonajes() {
+            const container = document.getElementById('selectorPersonajes');
+            container.innerHTML = '';
+            personajes.forEach((pj, index) => {
+                const tab = document.createElement('div');
+                tab.className = 'personaje-tab' + (index === personajeActualIndex ? ' activo' : '');
+                tab.textContent = pj.nombre || 'Sin nombre';
+                tab.onclick = () => cambiarPersonaje(index);
+                container.appendChild(tab);
+            });
+        }
+
+        function cambiarPersonaje(index) {
+            guardarPersonajeActual();
+            personajeActualIndex = index;
+            actualizarSelectorPersonajes();
+            cargarPersonaje(index);
+        }
+
+        function nuevoPersonaje() {
+            guardarPersonajeActual();
+            crearPersonajeVacio();
+            cambiarModo('creacion');
+        }
+
+        function eliminarPersonaje() {
+            if (personajes.length <= 1) {
+                alert('Debe haber al menos un personaje.');
+                return;
+            }
+            if (confirm('¿Eliminar este personaje?')) {
+                personajes.splice(personajeActualIndex, 1);
+                personajeActualIndex = Math.max(0, personajeActualIndex - 1);
+                actualizarSelectorPersonajes();
+                cargarPersonaje(personajeActualIndex);
+                guardarTodo();
+            }
+        }
+
+        function cargarPersonaje(index) {
+            const pj = personajes[index];
+            if (!pj) return;
+
+            document.getElementById('jugador').value = pj.jugador || '';
+            document.getElementById('nombrePersonaje').value = pj.nombre || '';
+            document.getElementById('raza').value = pj.raza || '';
+            document.getElementById('clase').value = pj.clase || '';
+            document.getElementById('nivel').value = pj.nivel || 1;
+            document.getElementById('experiencia').value = pj.experiencia || 0;
+            document.getElementById('puntosAprendizaje').value = pj.puntosAprendizaje || 0;
+
+            document.getElementById('fisico').value = pj.fisico || 6;
+            document.getElementById('agilidad').value = pj.agilidad || 6;
+            document.getElementById('mente').value = pj.mente || 6;
+            document.getElementById('fuerza').value = pj.fuerza || 0;
+            document.getElementById('resistencia').value = pj.resistencia || 0;
+            document.getElementById('reflejos').value = pj.reflejos || 0;
+            document.getElementById('destreza').value = pj.destreza || 0;
+            document.getElementById('razon').value = pj.razon || 0;
+            document.getElementById('aura').value = pj.aura || 0;
+
+            document.getElementById('oro').value = pj.oro || 0;
+            document.getElementById('plata').value = pj.plata || 0;
+            document.getElementById('cobre').value = pj.cobre || 0;
+            document.getElementById('equipo').value = pj.equipo || '';
+            document.getElementById('notas').value = pj.notas || '';
+
+            // Cargar raza y clase
+            cambiarRaza();
+            cambiarClase();
+
+            if (pj.subtipo) {
+                document.getElementById('subtipo').value = pj.subtipo;
+                cambiarSubtipo();
+            }
+
+            // Cargar armas, armaduras, hechizos, talentos
+            renderizarArmas(pj.armas || []);
+            renderizarArmaduras(pj.armaduras || []);
+            renderizarHechizos(pj.hechizos || [], pj.hechizoActivo);
+            renderizarTalentos(pj.talentos || {});
+
+            // PG actuales
+            if (pj.pgActuales !== undefined) {
+                calcularTodo();
+                const pgMax = parseInt(document.getElementById('pgMaximos').textContent);
+                document.getElementById('pgActuales').textContent = Math.min(pj.pgActuales, pgMax);
+                actualizarEstadoPG();
+            } else {
+                calcularTodo();
+                resetearPG();
+            }
+
+            document.getElementById('puntosTalento').textContent = pj.puntosTalento || 0;
+        }
+
+        function guardarPersonajeActual() {
+            const pj = personajes[personajeActualIndex];
+            if (!pj) return;
+
+            pj.jugador = document.getElementById('jugador').value;
+            pj.nombre = document.getElementById('nombrePersonaje').value || 'Sin nombre';
+            pj.raza = document.getElementById('raza').value;
+            pj.clase = document.getElementById('clase').value;
+            pj.subtipo = document.getElementById('subtipo').value;
+            pj.nivel = parseInt(document.getElementById('nivel').value) || 1;
+            pj.experiencia = parseInt(document.getElementById('experiencia').value) || 0;
+            pj.puntosAprendizaje = parseInt(document.getElementById('puntosAprendizaje').value) || 0;
+
+            pj.fisico = parseInt(document.getElementById('fisico').value) || 6;
+            pj.agilidad = parseInt(document.getElementById('agilidad').value) || 6;
+            pj.mente = parseInt(document.getElementById('mente').value) || 6;
+            pj.fuerza = parseInt(document.getElementById('fuerza').value) || 0;
+            pj.resistencia = parseInt(document.getElementById('resistencia').value) || 0;
+            pj.reflejos = parseInt(document.getElementById('reflejos').value) || 0;
+            pj.destreza = parseInt(document.getElementById('destreza').value) || 0;
+            pj.razon = parseInt(document.getElementById('razon').value) || 0;
+            pj.aura = parseInt(document.getElementById('aura').value) || 0;
+
+            pj.pgActuales = parseInt(document.getElementById('pgActuales').textContent) || 0;
+            pj.oro = parseInt(document.getElementById('oro').value) || 0;
+            pj.plata = parseInt(document.getElementById('plata').value) || 0;
+            pj.cobre = parseInt(document.getElementById('cobre').value) || 0;
+            pj.equipo = document.getElementById('equipo').value;
+            pj.notas = document.getElementById('notas').value;
+            pj.puntosTalento = parseInt(document.getElementById('puntosTalento').textContent) || 0;
+
+            actualizarSelectorPersonajes();
+        }
+
+        function guardarPersonaje() {
+            guardarPersonajeActual();
+            guardarTodo();
+            alert('Personaje guardado correctamente.');
+        }
+
+        function guardarTodo() {
+            localStorage.setItem('dungeonslayers_personajes', JSON.stringify(personajes));
+        }
+
+        // ============================================
+        // MODOS DE EDICION
+        // ============================================
+        function cambiarModo(modo) {
+            modoActual = modo;
+            actualizarModo();
+        }
+
+        function actualizarModo() {
+            // Resetear botones
+            ['Creacion', 'Combate', 'Nivel', 'Bloqueado'].forEach(m => {
+                document.getElementById('btnModo' + m).classList.remove('btn-primario');
+                document.getElementById('btnModo' + m).classList.add('btn-secundario');
+            });
+
+            // Activar boton actual
+            const btnActual = document.getElementById('btnModo' + modoActual.charAt(0).toUpperCase() + modoActual.slice(1));
+            btnActual.classList.remove('btn-secundario');
+            btnActual.classList.add('btn-primario');
+
+            // Actualizar indicador
+            const indicador = document.getElementById('indicadorModo');
+            indicador.className = 'indicador-modo ' + modoActual;
+            document.getElementById('textoModo').textContent = 'MODO: ' + modoActual.toUpperCase();
+
+            // Habilitar/deshabilitar campos segun modo
+            const camposCreacion = ['jugador', 'nombrePersonaje', 'raza', 'clase', 'subtipo',
+                                    'fisico', 'agilidad', 'mente', 'fuerza', 'resistencia',
+                                    'reflejos', 'destreza', 'razon', 'aura'];
+            const camposCombate = ['experiencia', 'oro', 'plata', 'cobre', 'equipo', 'notas'];
+            const camposNivel = ['puntosAprendizaje', ...camposCreacion.slice(4)]; // Atributos y cualidades
+
+            // Deshabilitar todo primero
+            [...camposCreacion, ...camposCombate].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = true;
+            });
+
+            // Habilitar segun modo
+            switch (modoActual) {
+                case 'creacion':
+                    [...camposCreacion, ...camposCombate].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.disabled = false;
+                    });
+                    break;
+                case 'combate':
+                    camposCombate.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.disabled = false;
+                    });
+                    break;
+                case 'nivel':
+                    camposNivel.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.disabled = false;
+                    });
+                    break;
+                case 'bloqueado':
+                    // Todo bloqueado excepto notas
+                    document.getElementById('notas').disabled = false;
+                    break;
+            }
+        }
+
+        // ============================================
+        // RAZA Y CLASE
+        // ============================================
+        function cambiarRaza() {
+            const razaId = document.getElementById('raza').value;
+            const divCualidades = document.getElementById('cualidadesRaciales');
+            const lista = document.getElementById('listaCualidadesRaciales');
+            const pj = personajes[personajeActualIndex];
+
+            if (razaId && DUNGEONSLAYERS.razas[razaId]) {
+                const raza = DUNGEONSLAYERS.razas[razaId];
+                divCualidades.style.display = 'block';
+                lista.innerHTML = '';
+                raza.cualidadesRaciales.forEach(c => {
+                    const li = document.createElement('li');
+                    li.textContent = c;
+                    lista.appendChild(li);
+                });
+
+                // Mostrar opciones de bono de raza
+                const bonoRazaGrupo = document.getElementById('bonoRazaGrupo');
+                const bonoRazaSelect = document.getElementById('bonoRaza');
+                const bonoRazaAplicado = document.getElementById('bonoRazaAplicado');
+
+                if (BONOS_RAZA[razaId]) {
+                    bonoRazaGrupo.style.display = 'block';
+                    bonoRazaSelect.innerHTML = '<option value="">-- Seleccionar cualidad --</option>';
+
+                    BONOS_RAZA[razaId].opciones.forEach(opcion => {
+                        const opt = document.createElement('option');
+                        opt.value = opcion.id;
+                        opt.textContent = opcion.nombre + ' (+1)';
+                        bonoRazaSelect.appendChild(opt);
+                    });
+
+                    // Verificar si ya tiene bono aplicado
+                    if (pj && pj.bonosAplicados && pj.bonosAplicados.raza) {
+                        bonoRazaSelect.value = pj.bonosAplicados.razaCualidad || '';
+                        bonoRazaSelect.disabled = true;
+                        bonoRazaAplicado.style.display = 'inline';
+                    } else {
+                        bonoRazaSelect.disabled = (modoActual !== 'creacion');
+                        bonoRazaAplicado.style.display = 'none';
+                    }
+                } else {
+                    bonoRazaGrupo.style.display = 'none';
+                }
+            } else {
+                divCualidades.style.display = 'none';
+                document.getElementById('bonoRazaGrupo').style.display = 'none';
+            }
+
+            // Mostrar/ocultar seccion de bonos
+            actualizarSeccionBonos();
+            calcularTodo();
+        }
+
+        function cambiarClase() {
+            const claseId = document.getElementById('clase').value;
+            const subtipoGrupo = document.getElementById('subtipoGrupo');
+            const subtipoSelect = document.getElementById('subtipo');
+            const seccionHechizos = document.getElementById('seccionHechizos');
+            const pj = personajes[personajeActualIndex];
+
+            subtipoSelect.innerHTML = '<option value="">-- Seleccionar --</option>';
+
+            if (claseId === 'hechicero') {
+                subtipoGrupo.style.display = 'block';
+                seccionHechizos.style.display = 'block';
+                const subtipos = DUNGEONSLAYERS.clases.hechicero.subtipos;
+                for (const [id, subtipo] of Object.entries(subtipos)) {
+                    const option = document.createElement('option');
+                    option.value = id;
+                    option.textContent = subtipo.nombre;
+                    subtipoSelect.appendChild(option);
+                }
+            } else {
+                subtipoGrupo.style.display = 'none';
+                seccionHechizos.style.display = 'none';
+            }
+
+            // Mostrar opciones de bono de clase
+            const bonoClaseGrupo = document.getElementById('bonoClaseGrupo');
+            const bonoClaseSelect = document.getElementById('bonoClase');
+            const bonoClaseAplicado = document.getElementById('bonoClaseAplicado');
+
+            if (claseId && BONOS_CLASE[claseId]) {
+                bonoClaseGrupo.style.display = 'block';
+                bonoClaseSelect.innerHTML = '<option value="">-- Seleccionar cualidad --</option>';
+
+                BONOS_CLASE[claseId].opciones.forEach(opcion => {
+                    const opt = document.createElement('option');
+                    opt.value = opcion.id;
+                    opt.textContent = opcion.nombre + ' (+1)';
+                    bonoClaseSelect.appendChild(opt);
+                });
+
+                // Verificar si ya tiene bono aplicado
+                if (pj && pj.bonosAplicados && pj.bonosAplicados.clase) {
+                    bonoClaseSelect.value = pj.bonosAplicados.claseCualidad || '';
+                    bonoClaseSelect.disabled = true;
+                    bonoClaseAplicado.style.display = 'inline';
+                } else {
+                    bonoClaseSelect.disabled = (modoActual !== 'creacion');
+                    bonoClaseAplicado.style.display = 'none';
+                }
+            } else {
+                bonoClaseGrupo.style.display = 'none';
+            }
+
+            // Mostrar/ocultar seccion de bonos
+            actualizarSeccionBonos();
+            calcularTodo();
+        }
+
+        function cambiarSubtipo() {
+            calcularTodo();
+        }
+
+        // ============================================
+        // BONOS DE RAZA Y CLASE
+        // ============================================
+        function actualizarSeccionBonos() {
+            const razaId = document.getElementById('raza').value;
+            const claseId = document.getElementById('clase').value;
+            const seccionBonos = document.getElementById('seccionBonos');
+
+            if ((razaId && BONOS_RAZA[razaId]) || (claseId && BONOS_CLASE[claseId])) {
+                seccionBonos.style.display = 'block';
+            } else {
+                seccionBonos.style.display = 'none';
+            }
+
+            actualizarResumenBonos();
+        }
+
+        function aplicarBonoRaza() {
+            const cualidadId = document.getElementById('bonoRaza').value;
+            if (!cualidadId) return;
+
+            const pj = personajes[personajeActualIndex];
+            if (!pj) return;
+
+            // Verificar que no esté ya aplicado
+            if (pj.bonosAplicados && pj.bonosAplicados.raza) {
+                alert('El bono de raza ya ha sido aplicado.');
+                return;
+            }
+
+            // Aplicar +1 a la cualidad seleccionada
+            const inputCualidad = document.getElementById(cualidadId);
+            if (inputCualidad) {
+                const valorActual = parseInt(inputCualidad.value) || 0;
+                inputCualidad.value = valorActual + 1;
+
+                // Guardar que se aplicó el bono
+                if (!pj.bonosAplicados) pj.bonosAplicados = {};
+                pj.bonosAplicados.raza = true;
+                pj.bonosAplicados.razaCualidad = cualidadId;
+
+                // Actualizar UI
+                document.getElementById('bonoRaza').disabled = true;
+                document.getElementById('bonoRazaAplicado').style.display = 'inline';
+
+                actualizarResumenBonos();
+                calcularTodo();
+            }
+        }
+
+        function aplicarBonoClase() {
+            const cualidadId = document.getElementById('bonoClase').value;
+            if (!cualidadId) return;
+
+            const pj = personajes[personajeActualIndex];
+            if (!pj) return;
+
+            // Verificar que no esté ya aplicado
+            if (pj.bonosAplicados && pj.bonosAplicados.clase) {
+                alert('El bono de clase ya ha sido aplicado.');
+                return;
+            }
+
+            // Aplicar +1 a la cualidad seleccionada
+            const inputCualidad = document.getElementById(cualidadId);
+            if (inputCualidad) {
+                const valorActual = parseInt(inputCualidad.value) || 0;
+                inputCualidad.value = valorActual + 1;
+
+                // Guardar que se aplicó el bono
+                if (!pj.bonosAplicados) pj.bonosAplicados = {};
+                pj.bonosAplicados.clase = true;
+                pj.bonosAplicados.claseCualidad = cualidadId;
+
+                // Actualizar UI
+                document.getElementById('bonoClase').disabled = true;
+                document.getElementById('bonoClaseAplicado').style.display = 'inline';
+
+                actualizarResumenBonos();
+                calcularTodo();
+            }
+        }
+
+        function actualizarResumenBonos() {
+            const pj = personajes[personajeActualIndex];
+            const resumenDiv = document.getElementById('resumenBonos');
+            const textoBonos = document.getElementById('textoBonos');
+
+            if (!pj || !pj.bonosAplicados) {
+                resumenDiv.style.display = 'none';
+                return;
+            }
+
+            const bonos = [];
+
+            if (pj.bonosAplicados.raza && pj.bonosAplicados.razaCualidad) {
+                const nombreCualidad = pj.bonosAplicados.razaCualidad.charAt(0).toUpperCase() +
+                                       pj.bonosAplicados.razaCualidad.slice(1);
+                bonos.push(`Raza: ${nombreCualidad} +1`);
+            }
+
+            if (pj.bonosAplicados.clase && pj.bonosAplicados.claseCualidad) {
+                const nombreCualidad = pj.bonosAplicados.claseCualidad.charAt(0).toUpperCase() +
+                                       pj.bonosAplicados.claseCualidad.slice(1);
+                bonos.push(`Clase: ${nombreCualidad} +1`);
+            }
+
+            if (bonos.length > 0) {
+                resumenDiv.style.display = 'block';
+                textoBonos.textContent = bonos.join(' | ');
+            } else {
+                resumenDiv.style.display = 'none';
+            }
+        }
+
+        function resetearBonos() {
+            const pj = personajes[personajeActualIndex];
+            if (!pj || !pj.bonosAplicados) return;
+
+            // Revertir bono de raza
+            if (pj.bonosAplicados.raza && pj.bonosAplicados.razaCualidad) {
+                const inputCualidad = document.getElementById(pj.bonosAplicados.razaCualidad);
+                if (inputCualidad) {
+                    const valorActual = parseInt(inputCualidad.value) || 0;
+                    inputCualidad.value = Math.max(0, valorActual - 1);
+                }
+            }
+
+            // Revertir bono de clase
+            if (pj.bonosAplicados.clase && pj.bonosAplicados.claseCualidad) {
+                const inputCualidad = document.getElementById(pj.bonosAplicados.claseCualidad);
+                if (inputCualidad) {
+                    const valorActual = parseInt(inputCualidad.value) || 0;
+                    inputCualidad.value = Math.max(0, valorActual - 1);
+                }
+            }
+
+            // Limpiar estado de bonos
+            pj.bonosAplicados = { raza: false, clase: false };
+
+            // Actualizar UI
+            document.getElementById('bonoRaza').disabled = false;
+            document.getElementById('bonoRaza').value = '';
+            document.getElementById('bonoRazaAplicado').style.display = 'none';
+
+            document.getElementById('bonoClase').disabled = false;
+            document.getElementById('bonoClase').value = '';
+            document.getElementById('bonoClaseAplicado').style.display = 'none';
+
+            actualizarResumenBonos();
+            calcularTodo();
+        }
+
+        // ============================================
+        // VALIDACION Y CALCULOS
+        // ============================================
+        function validarAtributo(input) {
+            let valor = parseInt(input.value) || 2;
+            if (valor < 2) valor = 2;
+            if (valor > 10) valor = 10;
+            if (valor % 2 !== 0) valor = valor - 1;
+            input.value = valor;
+
+            // Actualizar puntos disponibles
+            const fisico = parseInt(document.getElementById('fisico').value) || 0;
+            const agilidad = parseInt(document.getElementById('agilidad').value) || 0;
+            const mente = parseInt(document.getElementById('mente').value) || 0;
+            const total = fisico + agilidad + mente;
+            document.getElementById('puntosAtributos').textContent = (18 - total) + ' pts';
+        }
+
+        function validarCualidad(atributo) {
+            const atributoValor = parseInt(document.getElementById(atributo).value) / 2;
+            let cual1, cual2;
+
+            switch (atributo) {
+                case 'fisico':
+                    cual1 = document.getElementById('fuerza');
+                    cual2 = document.getElementById('resistencia');
+                    break;
+                case 'agilidad':
+                    cual1 = document.getElementById('reflejos');
+                    cual2 = document.getElementById('destreza');
+                    break;
+                case 'mente':
+                    cual1 = document.getElementById('razon');
+                    cual2 = document.getElementById('aura');
+                    break;
+            }
+
+            const total = parseInt(cual1.value) + parseInt(cual2.value);
+            if (total > atributoValor) {
+                // Ajustar
+                cual2.value = atributoValor - parseInt(cual1.value);
+                if (parseInt(cual2.value) < 0) {
+                    cual2.value = 0;
+                    cual1.value = atributoValor;
+                }
+            }
+        }
+
+        function calcularTodo() {
+            const fisico = parseInt(document.getElementById('fisico').value) || 0;
+            const agilidad = parseInt(document.getElementById('agilidad').value) || 0;
+            const mente = parseInt(document.getElementById('mente').value) || 0;
+            const fuerza = parseInt(document.getElementById('fuerza').value) || 0;
+            const resistencia = parseInt(document.getElementById('resistencia').value) || 0;
+            const reflejos = parseInt(document.getElementById('reflejos').value) || 0;
+            const destreza = parseInt(document.getElementById('destreza').value) || 0;
+            const razon = parseInt(document.getElementById('razon').value) || 0;
+            const aura = parseInt(document.getElementById('aura').value) || 0;
+
+            // Calcular VA total de armaduras
+            const pj = personajes[personajeActualIndex];
+            let vaTotal = 0;
+            let penalizadorVelocidad = 0;
+            let penalizadorIniciativa = 0;
+
+            if (pj && pj.armaduras) {
+                pj.armaduras.forEach(armId => {
+                    const armadura = DUNGEONSLAYERS.armaduras[armId];
+                    if (armadura) {
+                        vaTotal += armadura.va || 0;
+                        penalizadorVelocidad += armadura.velocidad || 0;
+                        penalizadorIniciativa += armadura.iniciativa || 0;
+                    }
+                });
+            }
+
+            // Calcular BA del arma equipada (primera arma)
+            let ba = 0;
+            let bonusIniciativaArma = 0;
+            if (pj && pj.armas && pj.armas.length > 0) {
+                const arma = DUNGEONSLAYERS.armas[pj.armas[0]];
+                if (arma) {
+                    ba = arma.ba || 0;
+                    bonusIniciativaArma = arma.iniciativa || 0;
+                }
+            }
+
+            // BM del hechizo activo
+            let bm = 0;
+            if (pj && pj.hechizoActivo) {
+                const hechizo = DUNGEONSLAYERS.hechizos[pj.hechizoActivo];
+                if (hechizo && typeof hechizo.bm === 'number') {
+                    bm = hechizo.bm;
+                }
+            }
+
+            // Valores de combate
+            const pg = fisico + resistencia + 10;
+            const defensa = fisico + resistencia + vaTotal;
+            const ataqueMele = fisico + fuerza + ba;
+            const ataqueDistancia = agilidad + destreza + ba;
+            const esquivar = agilidad + reflejos - vaTotal;
+            const hechiceria = mente + aura + bm - vaTotal;
+            const hechizosDirigidos = mente + destreza + bm - vaTotal;
+            const iniciativa = agilidad + reflejos + penalizadorIniciativa + bonusIniciativaArma;
+            const velocidad = Math.max(1, (agilidad / 2 + 1) + penalizadorVelocidad);
+
+            // Actualizar UI
+            document.getElementById('pgMaximos').textContent = pg;
+            document.getElementById('defensa').textContent = defensa;
+            document.getElementById('ataqueMele').textContent = ataqueMele;
+            document.getElementById('ataqueDistancia').textContent = ataqueDistancia;
+            document.getElementById('esquivar').textContent = Math.max(0, esquivar);
+            document.getElementById('hechiceria').textContent = hechiceria;
+            document.getElementById('hechizosDirigidos').textContent = hechizosDirigidos;
+            document.getElementById('iniciativa').textContent = iniciativa;
+            document.getElementById('velocidad').textContent = velocidad;
+            document.getElementById('vaTotal').textContent = vaTotal;
+            document.getElementById('bmActivo').textContent = bm;
+
+            // Verificar nivel por experiencia
+            const exp = parseInt(document.getElementById('experiencia').value) || 0;
+            const nivelCalculado = DUNGEONSLAYERS.calcularNivel(exp);
+            document.getElementById('nivel').value = nivelCalculado;
+
+            actualizarEstadoPG();
+        }
+
+        // ============================================
+        // PUNTOS DE GOLPE
+        // ============================================
+        function modificarPG(cantidad) {
+            const pgActuales = parseInt(document.getElementById('pgActuales').textContent);
+            const pgMax = parseInt(document.getElementById('pgMaximos').textContent);
+            const fisico = parseInt(document.getElementById('fisico').value);
+            const nuevosPG = Math.min(pgMax, pgActuales + cantidad);
+
+            document.getElementById('pgActuales').textContent = nuevosPG;
+            actualizarEstadoPG();
+
+            // Verificar muerte
+            if (nuevosPG < -fisico) {
+                alert('¡El personaje ha MUERTO!');
+            } else if (nuevosPG <= 0) {
+                alert('¡El personaje ha caido INCONSCIENTE!');
+            }
+        }
+
+        function resetearPG() {
+            const pgMax = document.getElementById('pgMaximos').textContent;
+            document.getElementById('pgActuales').textContent = pgMax;
+            actualizarEstadoPG();
+        }
+
+        function actualizarEstadoPG() {
+            const pgActuales = parseInt(document.getElementById('pgActuales').textContent);
+            const pgMax = parseInt(document.getElementById('pgMaximos').textContent);
+            const elemento = document.getElementById('pgActuales');
+
+            elemento.classList.remove('herido', 'critico');
+            if (pgActuales <= 0) {
+                elemento.classList.add('critico');
+            } else if (pgActuales < pgMax / 2) {
+                elemento.classList.add('herido');
+            }
+        }
+
+        // ============================================
+        // ARMAS
+        // ============================================
+        function abrirModalArmas() {
+            renderizarListaArmasModal();
+            document.getElementById('modalArmas').classList.remove('oculto');
+        }
+
+        function renderizarListaArmasModal(filtro = '') {
+            const container = document.getElementById('listaArmasModal');
+            container.innerHTML = '';
+
+            const razaId = document.getElementById('raza').value;
+            const raza = DUNGEONSLAYERS.razas[razaId];
+
+            for (const [id, arma] of Object.entries(DUNGEONSLAYERS.armas)) {
+                if (filtro && !arma.nombre.toLowerCase().includes(filtro.toLowerCase())) continue;
+
+                // Verificar restricciones de enano
+                if (raza && razaId === 'enano' && arma.restriccionEnano) continue;
+
+                const item = document.createElement('div');
+                item.className = 'hechizo-item';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="hechizo-nombre">${arma.nombre}</div>
+                            <div class="hechizo-stats">
+                                <span>BA: +${arma.ba}</span>
+                                <span>Precio: ${arma.precio} PO</span>
+                            </div>
+                            ${arma.notas ? `<div style="font-size: 0.8rem; color: var(--color-texto-secundario);">${arma.notas}</div>` : ''}
+                        </div>
+                        <button class="btn btn-sm btn-primario" onclick="agregarArma('${id}')">Agregar</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            }
+        }
+
+        function filtrarArmas() {
+            const filtro = document.getElementById('buscarArma').value;
+            renderizarListaArmasModal(filtro);
+        }
+
+        function agregarArma(armaId) {
+            const pj = personajes[personajeActualIndex];
+            if (!pj.armas) pj.armas = [];
+            pj.armas.push(armaId);
+            renderizarArmas(pj.armas);
+            cerrarModal('modalArmas');
+            calcularTodo();
+        }
+
+        function renderizarArmas(armas) {
+            const tbody = document.getElementById('tablaArmas');
+            tbody.innerHTML = `
+                <tr>
+                    <td>Desarmado</td>
+                    <td>+0</td>
+                    <td>Defensa enemiga +5</td>
+                    <td class="no-print"></td>
+                </tr>
+            `;
+
+            armas.forEach((armaId, index) => {
+                const arma = DUNGEONSLAYERS.armas[armaId];
+                if (!arma) return;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${arma.nombre}</td>
+                    <td>+${arma.ba}</td>
+                    <td>${arma.notas || ''}</td>
+                    <td class="no-print">
+                        <button class="btn btn-sm btn-peligro" onclick="quitarArma(${index})">X</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function quitarArma(index) {
+            const pj = personajes[personajeActualIndex];
+            pj.armas.splice(index, 1);
+            renderizarArmas(pj.armas);
+            calcularTodo();
+        }
+
+        // ============================================
+        // ARMADURAS
+        // ============================================
+        function abrirModalArmaduras() {
+            renderizarListaArmadurasModal();
+            document.getElementById('modalArmaduras').classList.remove('oculto');
+        }
+
+        function renderizarListaArmadurasModal(filtro = '') {
+            const container = document.getElementById('listaArmadurasModal');
+            container.innerHTML = '';
+
+            const claseId = document.getElementById('clase').value;
+            const subtipoId = document.getElementById('subtipo').value;
+            const clase = DUNGEONSLAYERS.clases[claseId];
+
+            let armadurasPermitidas = ['tela'];
+            if (clase) {
+                if (subtipoId && clase.subtipos && clase.subtipos[subtipoId]) {
+                    armadurasPermitidas = clase.subtipos[subtipoId].armaduras;
+                } else {
+                    armadurasPermitidas = clase.armaduras;
+                }
+            }
+
+            for (const [id, armadura] of Object.entries(DUNGEONSLAYERS.armaduras)) {
+                if (filtro && !armadura.nombre.toLowerCase().includes(filtro.toLowerCase())) continue;
+
+                // Verificar si la clase puede usar esta armadura
+                const tipoPermitido = armadurasPermitidas.some(tipo =>
+                    armadura.tipo === tipo || armadura.tipo === 'escudo'
+                );
+                if (!tipoPermitido) continue;
+
+                const item = document.createElement('div');
+                item.className = 'hechizo-item';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="hechizo-nombre">${armadura.nombre}</div>
+                            <div class="hechizo-stats">
+                                <span>VA: +${armadura.va}</span>
+                                <span>Precio: ${armadura.precio} PO</span>
+                            </div>
+                            ${armadura.notas ? `<div style="font-size: 0.8rem; color: var(--color-texto-secundario);">${armadura.notas}</div>` : ''}
+                        </div>
+                        <button class="btn btn-sm btn-primario" onclick="agregarArmadura('${id}')">Agregar</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            }
+        }
+
+        function filtrarArmaduras() {
+            const filtro = document.getElementById('buscarArmadura').value;
+            renderizarListaArmadurasModal(filtro);
+        }
+
+        function agregarArmadura(armaduraId) {
+            const pj = personajes[personajeActualIndex];
+            if (!pj.armaduras) pj.armaduras = [];
+            pj.armaduras.push(armaduraId);
+            renderizarArmaduras(pj.armaduras);
+            cerrarModal('modalArmaduras');
+            calcularTodo();
+        }
+
+        function renderizarArmaduras(armaduras) {
+            const tbody = document.getElementById('tablaArmaduras');
+            tbody.innerHTML = '';
+
+            if (armaduras.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--color-texto-secundario);">Sin armadura equipada</td></tr>';
+                return;
+            }
+
+            armaduras.forEach((armaduraId, index) => {
+                const armadura = DUNGEONSLAYERS.armaduras[armaduraId];
+                if (!armadura) return;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${armadura.nombre}</td>
+                    <td>+${armadura.va}</td>
+                    <td>${armadura.notas || ''}</td>
+                    <td class="no-print">
+                        <button class="btn btn-sm btn-peligro" onclick="quitarArmadura(${index})">X</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function quitarArmadura(index) {
+            const pj = personajes[personajeActualIndex];
+            pj.armaduras.splice(index, 1);
+            renderizarArmaduras(pj.armaduras);
+            calcularTodo();
+        }
+
+        // ============================================
+        // HECHIZOS
+        // ============================================
+        function abrirModalHechizos() {
+            renderizarListaHechizosModal();
+            document.getElementById('modalHechizos').classList.remove('oculto');
+        }
+
+        function renderizarListaHechizosModal(filtro = '') {
+            const container = document.getElementById('listaHechizosModal');
+            container.innerHTML = '';
+
+            const subtipoId = document.getElementById('subtipo').value;
+            const nivel = parseInt(document.getElementById('nivel').value) || 1;
+            const pj = personajes[personajeActualIndex];
+
+            if (!subtipoId) {
+                container.innerHTML = '<p>Selecciona una especialidad de hechicero primero.</p>';
+                return;
+            }
+
+            const disponibles = DUNGEONSLAYERS.hechizosDisponibles('hechicero', subtipoId, nivel);
+
+            disponibles.forEach(hechizo => {
+                if (filtro && !hechizo.nombre.toLowerCase().includes(filtro.toLowerCase())) return;
+                if (pj.hechizos && pj.hechizos.includes(hechizo.id)) return; // Ya lo tiene
+
+                const item = document.createElement('div');
+                item.className = 'hechizo-item';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="hechizo-nombre">${hechizo.nombre} <span class="badge badge-morado">Nv ${hechizo.nivelRequerido}</span></div>
+                            <div class="hechizo-stats">
+                                <span>Tipo: ${hechizo.tipo === 'D' ? 'Dirigido' : 'Normal'}</span>
+                                <span>BM: ${typeof hechizo.bm === 'number' ? '+' + hechizo.bm : hechizo.bm}</span>
+                                <span>Pausa: ${hechizo.pausa}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; margin-top: 0.25rem;">${hechizo.efecto}</div>
+                        </div>
+                        <button class="btn btn-sm btn-primario" onclick="aprenderHechizo('${hechizo.id}')">Aprender</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            if (container.children.length === 0) {
+                container.innerHTML = '<p>No hay hechizos disponibles para aprender.</p>';
+            }
+        }
+
+        function filtrarHechizosModal() {
+            const filtro = document.getElementById('buscarHechizo').value;
+            renderizarListaHechizosModal(filtro);
+        }
+
+        function aprenderHechizo(hechizoId) {
+            const pj = personajes[personajeActualIndex];
+            if (!pj.hechizos) pj.hechizos = [];
+            pj.hechizos.push(hechizoId);
+
+            // Si no hay hechizo activo, activar este
+            if (!pj.hechizoActivo) {
+                pj.hechizoActivo = hechizoId;
+            }
+
+            renderizarHechizos(pj.hechizos, pj.hechizoActivo);
+            cerrarModal('modalHechizos');
+            calcularTodo();
+        }
+
+        function renderizarHechizos(hechizos, hechizoActivo) {
+            const container = document.getElementById('listaHechizos');
+            container.innerHTML = '';
+
+            if (hechizos.length === 0) {
+                container.innerHTML = '<p style="color: var(--color-texto-secundario);">No has aprendido ningun hechizo aun.</p>';
+                document.getElementById('hechizoActivo').textContent = 'Ninguno';
+                return;
+            }
+
+            hechizos.forEach(hechizoId => {
+                const hechizo = DUNGEONSLAYERS.hechizos[hechizoId];
+                if (!hechizo) return;
+
+                const esActivo = hechizoId === hechizoActivo;
+                const item = document.createElement('div');
+                item.className = 'hechizo-item' + (esActivo ? ' activo' : '');
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="hechizo-nombre">
+                                ${hechizo.nombre}
+                                ${esActivo ? '<span class="badge badge-acento">ACTIVO</span>' : ''}
+                            </div>
+                            <div class="hechizo-stats">
+                                <span>${hechizo.tipo === 'D' ? 'Dirigido' : 'Normal'}</span>
+                                <span>BM: ${typeof hechizo.bm === 'number' ? '+' + hechizo.bm : hechizo.bm}</span>
+                                <span>Alcance: ${hechizo.alcance}</span>
+                                <span>Pausa: ${hechizo.pausa}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; margin-top: 0.25rem;">${hechizo.efecto}</div>
+                        </div>
+                        <div class="btn-grupo">
+                            ${!esActivo ? `<button class="btn btn-sm btn-primario" onclick="activarHechizo('${hechizoId}')">Activar</button>` : ''}
+                            <button class="btn btn-sm btn-peligro no-print" onclick="olvidarHechizo('${hechizoId}')">X</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            // Actualizar nombre del hechizo activo
+            if (hechizoActivo && DUNGEONSLAYERS.hechizos[hechizoActivo]) {
+                document.getElementById('hechizoActivo').textContent = DUNGEONSLAYERS.hechizos[hechizoActivo].nombre;
+            } else {
+                document.getElementById('hechizoActivo').textContent = 'Ninguno';
+            }
+        }
+
+        function activarHechizo(hechizoId) {
+            const pj = personajes[personajeActualIndex];
+            pj.hechizoActivo = hechizoId;
+            renderizarHechizos(pj.hechizos, pj.hechizoActivo);
+            calcularTodo();
+        }
+
+        function olvidarHechizo(hechizoId) {
+            const pj = personajes[personajeActualIndex];
+            pj.hechizos = pj.hechizos.filter(h => h !== hechizoId);
+            if (pj.hechizoActivo === hechizoId) {
+                pj.hechizoActivo = pj.hechizos[0] || null;
+            }
+            renderizarHechizos(pj.hechizos, pj.hechizoActivo);
+            calcularTodo();
+        }
+
+        // ============================================
+        // TALENTOS
+        // ============================================
+        function abrirModalTalentos() {
+            const pj = personajes[personajeActualIndex];
+            document.getElementById('ptsDisponibles').textContent = pj.puntosTalento || 0;
+            renderizarListaTalentosModal();
+            document.getElementById('modalTalentos').classList.remove('oculto');
+        }
+
+        function renderizarListaTalentosModal() {
+            const container = document.getElementById('listaTalentosModal');
+            container.innerHTML = '';
+
+            const claseId = document.getElementById('clase').value;
+            const subtipoId = document.getElementById('subtipo').value;
+            const nivel = parseInt(document.getElementById('nivel').value) || 1;
+            const pj = personajes[personajeActualIndex];
+
+            for (const [id, talento] of Object.entries(DUNGEONSLAYERS.talentos)) {
+                // Verificar prerrequisitos
+                let disponible = false;
+                let nivelRequerido = null;
+
+                if (talento.prerrequisitos[claseId] && talento.prerrequisitos[claseId] <= nivel) {
+                    disponible = true;
+                    nivelRequerido = talento.prerrequisitos[claseId];
+                }
+                if (subtipoId && talento.prerrequisitos[subtipoId] && talento.prerrequisitos[subtipoId] <= nivel) {
+                    disponible = true;
+                    nivelRequerido = talento.prerrequisitos[subtipoId];
+                }
+
+                if (!disponible) continue;
+
+                // Verificar rangos
+                const rangoActual = (pj.talentos && pj.talentos[id]) || 0;
+                if (rangoActual >= talento.rangos) continue;
+
+                const item = document.createElement('div');
+                item.className = 'hechizo-item';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="hechizo-nombre">${talento.nombre} ${rangoActual > 0 ? `(${rangoActual}/${talento.rangos})` : ''}</div>
+                            <div class="hechizo-stats">
+                                <span>Costo: ${talento.costo} pts</span>
+                                <span>Rangos: I-${['I','II','III','IV','V'][talento.rangos-1]}</span>
+                            </div>
+                            <div style="font-size: 0.8rem; margin-top: 0.25rem;">${talento.efecto}</div>
+                        </div>
+                        <button class="btn btn-sm btn-primario" onclick="comprarTalento('${id}')"
+                            ${(pj.puntosTalento || 0) < talento.costo ? 'disabled' : ''}>
+                            Comprar
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            }
+        }
+
+        function comprarTalento(talentoId) {
+            const pj = personajes[personajeActualIndex];
+            const talento = DUNGEONSLAYERS.talentos[talentoId];
+
+            if ((pj.puntosTalento || 0) < talento.costo) {
+                alert('No tienes suficientes puntos de talento.');
+                return;
+            }
+
+            if (!pj.talentos) pj.talentos = {};
+            pj.talentos[talentoId] = (pj.talentos[talentoId] || 0) + 1;
+            pj.puntosTalento -= talento.costo;
+
+            document.getElementById('puntosTalento').textContent = pj.puntosTalento;
+            document.getElementById('ptsDisponibles').textContent = pj.puntosTalento;
+            renderizarTalentos(pj.talentos);
+            renderizarListaTalentosModal();
+        }
+
+        function renderizarTalentos(talentos) {
+            const container = document.getElementById('listaTalentos');
+            container.innerHTML = '';
+
+            if (!talentos || Object.keys(talentos).length === 0) {
+                container.innerHTML = '<p style="color: var(--color-texto-secundario);">No tienes talentos aun.</p>';
+                return;
+            }
+
+            for (const [id, rango] of Object.entries(talentos)) {
+                const talento = DUNGEONSLAYERS.talentos[id];
+                if (!talento) continue;
+
+                const item = document.createElement('div');
+                item.className = 'hechizo-item';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="hechizo-nombre">${talento.nombre} <span class="badge badge-acento">${['I','II','III','IV','V'][rango-1]}</span></div>
+                            <div style="font-size: 0.8rem;">${talento.efecto}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            }
+        }
+
+        // ============================================
+        // MODALES
+        // ============================================
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).classList.add('oculto');
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.add('oculto');
+                }
+            });
+        });
+
+        // ============================================
+        // EXPORTAR/IMPORTAR
+        // ============================================
+        function exportarPersonaje() {
+            guardarPersonajeActual();
+            const pj = personajes[personajeActualIndex];
+            const json = JSON.stringify(pj, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = (pj.nombre || 'personaje') + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importarPersonaje() {
+            document.getElementById('inputImportar').click();
+        }
+
+        function procesarImportacion(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const pj = JSON.parse(e.target.result);
+                    personajes.push(pj);
+                    personajeActualIndex = personajes.length - 1;
+                    actualizarSelectorPersonajes();
+                    cargarPersonaje(personajeActualIndex);
+                    guardarTodo();
+                    alert('Personaje importado correctamente.');
+                } catch (err) {
+                    alert('Error al importar: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Guardar automaticamente al cambiar de pestaña
+        window.addEventListener('beforeunload', () => {
+            guardarPersonajeActual();
+            guardarTodo();
+        });
+
+        // Guardar cada 30 segundos
+        setInterval(() => {
+            guardarPersonajeActual();
+            guardarTodo();
+        }, 30000);
+
+        // ============================================
+        // ASISTENTE DE CREACION (WIZARD)
+        // ============================================
+        let wizardPasoActual = 1;
+        let wizardDatos = {
+            raza: null,
+            clase: null,
+            subtipo: null,
+            atributos: { fisico: 6, agilidad: 6, mente: 6 },
+            cualidades: { fuerza: 0, resistencia: 0, reflejos: 0, destreza: 0, razon: 0, aura: 0 },
+            bonoRaza: null,
+            bonoClase: null
+        };
+
+        function toggleAsistente() {
+            const contenido = document.getElementById('asistenteContenido');
+            const toggle = document.getElementById('asistenteToggle');
+            contenido.classList.toggle('oculto');
+            toggle.classList.toggle('cerrado');
+        }
+
+        function wizardIrAPaso(paso) {
+            // Validar que se pueda ir a ese paso
+            if (paso > wizardPasoActual + 1) return;
+
+            document.querySelectorAll('.paso-contenido').forEach(p => p.classList.remove('activo'));
+            document.querySelectorAll('.paso-ind').forEach(p => p.classList.remove('activo'));
+
+            document.getElementById('wizard-paso-' + paso).classList.add('activo');
+            document.querySelector(`.paso-ind[data-paso="${paso}"]`).classList.add('activo');
+
+            wizardPasoActual = paso;
+            wizardActualizarNavegacion();
+
+            // Actualizar datos del paso
+            if (paso === 4) wizardActualizarPuntosCualidades();
+            if (paso === 5) wizardActualizarOpcionesBonos();
+            if (paso === 6) wizardActualizarResumenFinal();
+        }
+
+        function wizardPasoSiguiente() {
+            if (!wizardValidarPaso()) return;
+
+            // Marcar paso como completado
+            document.querySelector(`.paso-ind[data-paso="${wizardPasoActual}"]`).classList.add('completado');
+
+            if (wizardPasoActual < 6) {
+                wizardIrAPaso(wizardPasoActual + 1);
+            }
+        }
+
+        function wizardPasoAnterior() {
+            if (wizardPasoActual > 1) {
+                wizardIrAPaso(wizardPasoActual - 1);
+            }
+        }
+
+        function wizardActualizarNavegacion() {
+            document.getElementById('wizard-btn-anterior').disabled = (wizardPasoActual === 1);
+
+            if (wizardPasoActual === 6) {
+                document.getElementById('wizard-btn-siguiente').style.display = 'none';
+                document.getElementById('wizard-btn-finalizar').style.display = 'block';
+            } else {
+                document.getElementById('wizard-btn-siguiente').style.display = 'block';
+                document.getElementById('wizard-btn-finalizar').style.display = 'none';
+            }
+        }
+
+        function wizardValidarPaso() {
+            switch (wizardPasoActual) {
+                case 1:
+                    if (!wizardDatos.raza) {
+                        alert('Debes seleccionar una raza.');
+                        return false;
+                    }
+                    return true;
+                case 2:
+                    if (!wizardDatos.clase) {
+                        alert('Debes seleccionar una clase.');
+                        return false;
+                    }
+                    if (wizardDatos.clase === 'hechicero' && !wizardDatos.subtipo) {
+                        alert('Debes seleccionar una especializacion de hechicero.');
+                        return false;
+                    }
+                    return true;
+                case 3:
+                    const totalAtribs = wizardDatos.atributos.fisico + wizardDatos.atributos.agilidad + wizardDatos.atributos.mente;
+                    if (totalAtribs !== 18) {
+                        alert('Debes usar exactamente 18 puntos en atributos.');
+                        return false;
+                    }
+                    return true;
+                case 4:
+                    const fisicoRestantes = wizardDatos.atributos.fisico / 2 - wizardDatos.cualidades.fuerza - wizardDatos.cualidades.resistencia;
+                    const agilidadRestantes = wizardDatos.atributos.agilidad / 2 - wizardDatos.cualidades.reflejos - wizardDatos.cualidades.destreza;
+                    const menteRestantes = wizardDatos.atributos.mente / 2 - wizardDatos.cualidades.razon - wizardDatos.cualidades.aura;
+                    if (fisicoRestantes !== 0 || agilidadRestantes !== 0 || menteRestantes !== 0) {
+                        alert('Debes distribuir todos los puntos de cualidades.');
+                        return false;
+                    }
+                    return true;
+                case 5:
+                    if (!wizardDatos.bonoRaza || !wizardDatos.bonoClase) {
+                        alert('Debes seleccionar donde aplicar ambos bonos.');
+                        return false;
+                    }
+                    return true;
+                default:
+                    return true;
+            }
+        }
+
+        // PASO 1: Seleccionar Raza
+        function wizardSeleccionarRaza(raza) {
+            wizardDatos.raza = raza;
+            wizardDatos.bonoRaza = null; // Reset bono al cambiar raza
+
+            document.querySelectorAll('#wizard-paso-1 .opcion-card').forEach(c => c.classList.remove('seleccionado'));
+            document.getElementById('wizard-raza-' + raza).classList.add('seleccionado');
+
+            const nombres = { elfo: 'Elfo', humano: 'Humano', enano: 'Enano' };
+            document.getElementById('wizard-raza-nombre').textContent = nombres[raza];
+            document.getElementById('wizard-raza-seleccionada').style.display = 'block';
+        }
+
+        // PASO 2: Seleccionar Clase
+        function wizardSeleccionarClase(clase) {
+            wizardDatos.clase = clase;
+            wizardDatos.subtipo = null;
+            wizardDatos.bonoClase = null; // Reset bono al cambiar clase
+
+            document.querySelectorAll('#wizard-paso-2 > .grid-opciones > .opcion-card').forEach(c => c.classList.remove('seleccionado'));
+            document.getElementById('wizard-clase-' + clase).classList.add('seleccionado');
+
+            const nombres = { guerrero: 'Guerrero', explorador: 'Explorador', hechicero: 'Hechicero' };
+            document.getElementById('wizard-clase-nombre').textContent = nombres[clase];
+            document.getElementById('wizard-clase-seleccionada').style.display = 'block';
+
+            // Mostrar subtipos si es hechicero
+            document.getElementById('wizard-subtipo-hechicero').style.display = (clase === 'hechicero') ? 'block' : 'none';
+            document.querySelectorAll('#wizard-subtipo-hechicero .opcion-card').forEach(c => c.classList.remove('seleccionado'));
+        }
+
+        function wizardSeleccionarSubtipo(subtipo) {
+            wizardDatos.subtipo = subtipo;
+
+            document.querySelectorAll('#wizard-subtipo-hechicero .opcion-card').forEach(c => c.classList.remove('seleccionado'));
+            document.getElementById('wizard-subtipo-' + subtipo).classList.add('seleccionado');
+
+            const nombres = { brujo: 'Brujo', sanador: 'Sanador', mago: 'Mago' };
+            document.getElementById('wizard-clase-nombre').textContent = 'Hechicero (' + nombres[subtipo] + ')';
+        }
+
+        // PASO 3: Ajustar Atributos
+        function wizardAjustarAtributo(atributo, cambio) {
+            const nuevoValor = wizardDatos.atributos[atributo] + cambio;
+            if (nuevoValor < 2 || nuevoValor > 10) return;
+
+            const totalActual = wizardDatos.atributos.fisico + wizardDatos.atributos.agilidad + wizardDatos.atributos.mente;
+            if (totalActual + cambio > 18) return;
+
+            wizardDatos.atributos[atributo] = nuevoValor;
+            document.getElementById('wizard-val-' + atributo).textContent = nuevoValor;
+
+            const nuevoTotal = wizardDatos.atributos.fisico + wizardDatos.atributos.agilidad + wizardDatos.atributos.mente;
+            document.getElementById('wizard-puntos-atributos').textContent = 18 - nuevoTotal;
+
+            // Mostrar mensaje si está completo
+            if (nuevoTotal === 18) {
+                document.getElementById('wizard-atributos-ok').style.display = 'block';
+            } else {
+                document.getElementById('wizard-atributos-ok').style.display = 'none';
+            }
+
+            // Reset cualidades si cambian atributos
+            wizardDatos.cualidades = { fuerza: 0, resistencia: 0, reflejos: 0, destreza: 0, razon: 0, aura: 0 };
+        }
+
+        // PASO 4: Ajustar Cualidades
+        function wizardActualizarPuntosCualidades() {
+            // Actualizar totales y puntos
+            ['fisico', 'agilidad', 'mente'].forEach(attr => {
+                document.getElementById('wizard-' + attr + '-total').textContent = wizardDatos.atributos[attr];
+                document.getElementById('wizard-' + attr + '-puntos').textContent = wizardDatos.atributos[attr] / 2;
+            });
+            wizardActualizarRestantesCualidades();
+
+            // Actualizar valores mostrados
+            ['fuerza', 'resistencia', 'reflejos', 'destreza', 'razon', 'aura'].forEach(cual => {
+                document.getElementById('wizard-val-' + cual).textContent = wizardDatos.cualidades[cual];
+            });
+        }
+
+        function wizardAjustarCualidad(cualidad, cambio) {
+            const nuevoValor = wizardDatos.cualidades[cualidad] + cambio;
+            if (nuevoValor < 0) return;
+
+            // Determinar atributo padre
+            let atributo, otraCualidad;
+            if (cualidad === 'fuerza' || cualidad === 'resistencia') {
+                atributo = 'fisico';
+                otraCualidad = cualidad === 'fuerza' ? 'resistencia' : 'fuerza';
+            } else if (cualidad === 'reflejos' || cualidad === 'destreza') {
+                atributo = 'agilidad';
+                otraCualidad = cualidad === 'reflejos' ? 'destreza' : 'reflejos';
+            } else {
+                atributo = 'mente';
+                otraCualidad = cualidad === 'razon' ? 'aura' : 'razon';
+            }
+
+            const maxPuntos = wizardDatos.atributos[atributo] / 2;
+            const totalUsado = nuevoValor + wizardDatos.cualidades[otraCualidad];
+            if (totalUsado > maxPuntos) return;
+
+            wizardDatos.cualidades[cualidad] = nuevoValor;
+            document.getElementById('wizard-val-' + cualidad).textContent = nuevoValor;
+            wizardActualizarRestantesCualidades();
+        }
+
+        function wizardActualizarRestantesCualidades() {
+            const fisicoRestantes = wizardDatos.atributos.fisico / 2 - wizardDatos.cualidades.fuerza - wizardDatos.cualidades.resistencia;
+            const agilidadRestantes = wizardDatos.atributos.agilidad / 2 - wizardDatos.cualidades.reflejos - wizardDatos.cualidades.destreza;
+            const menteRestantes = wizardDatos.atributos.mente / 2 - wizardDatos.cualidades.razon - wizardDatos.cualidades.aura;
+
+            document.getElementById('wizard-fisico-restantes').textContent = fisicoRestantes;
+            document.getElementById('wizard-agilidad-restantes').textContent = agilidadRestantes;
+            document.getElementById('wizard-mente-restantes').textContent = menteRestantes;
+        }
+
+        // PASO 5: Bonos
+        function wizardActualizarOpcionesBonos() {
+            // Opciones de bono de raza
+            const opcionesRaza = document.getElementById('wizard-opciones-bono-raza');
+            opcionesRaza.innerHTML = '';
+
+            if (wizardDatos.raza && BONOS_RAZA[wizardDatos.raza]) {
+                document.getElementById('wizard-bono-raza-texto').textContent = BONOS_RAZA[wizardDatos.raza].nombre;
+                BONOS_RAZA[wizardDatos.raza].opciones.forEach(op => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opcion-bono-btn' + (wizardDatos.bonoRaza === op.id ? ' seleccionado' : '');
+                    btn.textContent = op.nombre + ' +1';
+                    btn.onclick = () => wizardSeleccionarBonoRaza(op.id);
+                    opcionesRaza.appendChild(btn);
+                });
+            }
+
+            // Opciones de bono de clase
+            const opcionesClase = document.getElementById('wizard-opciones-bono-clase');
+            opcionesClase.innerHTML = '';
+
+            if (wizardDatos.clase && BONOS_CLASE[wizardDatos.clase]) {
+                document.getElementById('wizard-bono-clase-texto').textContent = BONOS_CLASE[wizardDatos.clase].nombre;
+                BONOS_CLASE[wizardDatos.clase].opciones.forEach(op => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opcion-bono-btn' + (wizardDatos.bonoClase === op.id ? ' seleccionado' : '');
+                    btn.textContent = op.nombre + ' +1';
+                    btn.onclick = () => wizardSeleccionarBonoClase(op.id);
+                    opcionesClase.appendChild(btn);
+                });
+            }
+
+            wizardActualizarResumenBonos();
+        }
+
+        function wizardSeleccionarBonoRaza(cualidad) {
+            wizardDatos.bonoRaza = cualidad;
+            wizardActualizarOpcionesBonos();
+        }
+
+        function wizardSeleccionarBonoClase(cualidad) {
+            wizardDatos.bonoClase = cualidad;
+            wizardActualizarOpcionesBonos();
+        }
+
+        function wizardActualizarResumenBonos() {
+            const resumen = document.getElementById('wizard-bonos-resumen');
+            const texto = document.getElementById('wizard-bonos-texto');
+
+            if (wizardDatos.bonoRaza || wizardDatos.bonoClase) {
+                const bonos = [];
+                if (wizardDatos.bonoRaza) {
+                    bonos.push(wizardDatos.bonoRaza.charAt(0).toUpperCase() + wizardDatos.bonoRaza.slice(1) + ' (raza)');
+                }
+                if (wizardDatos.bonoClase) {
+                    bonos.push(wizardDatos.bonoClase.charAt(0).toUpperCase() + wizardDatos.bonoClase.slice(1) + ' (clase)');
+                }
+                texto.textContent = bonos.join(', ');
+                resumen.style.display = 'block';
+            } else {
+                resumen.style.display = 'none';
+            }
+        }
+
+        // PASO 6: Resumen Final
+        function wizardActualizarResumenFinal() {
+            const lista = document.getElementById('wizard-resumen-final');
+            lista.innerHTML = '';
+
+            // Calcular cualidades finales con bonos
+            const cualidadesFinales = { ...wizardDatos.cualidades };
+            if (wizardDatos.bonoRaza) cualidadesFinales[wizardDatos.bonoRaza]++;
+            if (wizardDatos.bonoClase) cualidadesFinales[wizardDatos.bonoClase]++;
+
+            // Calcular valores de combate
+            const pg = wizardDatos.atributos.fisico + cualidadesFinales.resistencia + 10;
+            const velocidad = wizardDatos.atributos.agilidad / 2 + 1;
+
+            const items = [
+                `Raza: ${wizardDatos.raza ? wizardDatos.raza.charAt(0).toUpperCase() + wizardDatos.raza.slice(1) : '-'}`,
+                `Clase: ${wizardDatos.clase ? wizardDatos.clase.charAt(0).toUpperCase() + wizardDatos.clase.slice(1) : '-'}` +
+                    (wizardDatos.subtipo ? ` (${wizardDatos.subtipo.charAt(0).toUpperCase() + wizardDatos.subtipo.slice(1)})` : ''),
+                `Atributos: FIS ${wizardDatos.atributos.fisico} | AGI ${wizardDatos.atributos.agilidad} | MEN ${wizardDatos.atributos.mente}`,
+                `Cualidades: FU ${cualidadesFinales.fuerza} | RE ${cualidadesFinales.resistencia} | RF ${cualidadesFinales.reflejos} | DE ${cualidadesFinales.destreza} | RA ${cualidadesFinales.razon} | AU ${cualidadesFinales.aura}`,
+                `PG: ${pg} | Velocidad: ${velocidad}m/turno`,
+                `Oro inicial: 10 PO`
+            ];
+
+            if (wizardDatos.raza === 'humano') {
+                items.push('Puntos de Talento: 1 (bono humano)');
+            }
+
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                lista.appendChild(li);
+            });
+        }
+
+        // Finalizar y aplicar a la hoja
+        function wizardFinalizar() {
+            const nombre = document.getElementById('wizard-nombre').value;
+            const jugador = document.getElementById('wizard-jugador').value;
+
+            if (!nombre) {
+                alert('Por favor, introduce un nombre para tu personaje.');
+                return;
+            }
+
+            // Calcular cualidades finales con bonos
+            const cualidadesFinales = { ...wizardDatos.cualidades };
+            if (wizardDatos.bonoRaza) cualidadesFinales[wizardDatos.bonoRaza]++;
+            if (wizardDatos.bonoClase) cualidadesFinales[wizardDatos.bonoClase]++;
+
+            // Aplicar a los campos de la hoja
+            document.getElementById('nombrePersonaje').value = nombre;
+            document.getElementById('jugador').value = jugador;
+            document.getElementById('raza').value = wizardDatos.raza;
+            document.getElementById('clase').value = wizardDatos.clase;
+
+            document.getElementById('fisico').value = wizardDatos.atributos.fisico;
+            document.getElementById('agilidad').value = wizardDatos.atributos.agilidad;
+            document.getElementById('mente').value = wizardDatos.atributos.mente;
+
+            document.getElementById('fuerza').value = cualidadesFinales.fuerza;
+            document.getElementById('resistencia').value = cualidadesFinales.resistencia;
+            document.getElementById('reflejos').value = cualidadesFinales.reflejos;
+            document.getElementById('destreza').value = cualidadesFinales.destreza;
+            document.getElementById('razon').value = cualidadesFinales.razon;
+            document.getElementById('aura').value = cualidadesFinales.aura;
+
+            // Disparar cambios de raza y clase
+            cambiarRaza();
+            cambiarClase();
+
+            if (wizardDatos.subtipo) {
+                document.getElementById('subtipo').value = wizardDatos.subtipo;
+                cambiarSubtipo();
+            }
+
+            // Marcar bonos como aplicados en el personaje actual
+            const pj = personajes[personajeActualIndex];
+            if (pj) {
+                pj.bonosAplicados = {
+                    raza: true,
+                    razaCualidad: wizardDatos.bonoRaza,
+                    clase: true,
+                    claseCualidad: wizardDatos.bonoClase
+                };
+
+                // Punto de talento extra para humanos
+                if (wizardDatos.raza === 'humano') {
+                    pj.puntosTalento = 1;
+                    document.getElementById('puntosTalento').textContent = '1';
+                }
+            }
+
+            // Recalcular todo
+            calcularTodo();
+            resetearPG();
+
+            // Cerrar asistente y guardar
+            toggleAsistente();
+            guardarPersonajeActual();
+            guardarTodo();
+
+            // Actualizar UI de bonos
+            actualizarSeccionBonos();
+            cambiarRaza();
+            cambiarClase();
+
+            alert('Personaje creado exitosamente. Los datos han sido aplicados a la hoja.');
+
+            // Resetear wizard para proxima vez
+            wizardReset();
+        }
+
+        function wizardReset() {
+            wizardPasoActual = 1;
+            wizardDatos = {
+                raza: null,
+                clase: null,
+                subtipo: null,
+                atributos: { fisico: 6, agilidad: 6, mente: 6 },
+                cualidades: { fuerza: 0, resistencia: 0, reflejos: 0, destreza: 0, razon: 0, aura: 0 },
+                bonoRaza: null,
+                bonoClase: null
+            };
+
+            // Reset UI
+            document.querySelectorAll('.paso-contenido').forEach(p => p.classList.remove('activo'));
+            document.querySelectorAll('.paso-ind').forEach(p => {
+                p.classList.remove('activo', 'completado');
+            });
+            document.getElementById('wizard-paso-1').classList.add('activo');
+            document.querySelector('.paso-ind[data-paso="1"]').classList.add('activo');
+
+            document.querySelectorAll('.opcion-card').forEach(c => c.classList.remove('seleccionado'));
+
+            document.getElementById('wizard-raza-seleccionada').style.display = 'none';
+            document.getElementById('wizard-clase-seleccionada').style.display = 'none';
+            document.getElementById('wizard-subtipo-hechicero').style.display = 'none';
+            document.getElementById('wizard-atributos-ok').style.display = 'none';
+            document.getElementById('wizard-bonos-resumen').style.display = 'none';
+
+            ['fisico', 'agilidad', 'mente'].forEach(attr => {
+                document.getElementById('wizard-val-' + attr).textContent = '6';
+            });
+            document.getElementById('wizard-puntos-atributos').textContent = '6';
+
+            ['fuerza', 'resistencia', 'reflejos', 'destreza', 'razon', 'aura'].forEach(cual => {
+                document.getElementById('wizard-val-' + cual).textContent = '0';
+            });
+
+            document.getElementById('wizard-nombre').value = '';
+            document.getElementById('wizard-jugador').value = '';
+
+            wizardActualizarNavegacion();
+        }
+    </script>
+</body>
+</html>
